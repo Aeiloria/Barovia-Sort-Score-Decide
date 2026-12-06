@@ -1,0 +1,1382 @@
+Conversation with Gemini
+barovia sort score and decide app
+Here is a structured blueprint for a Barovia Sort, Score & Decide app built for Google AI Studio—designed to help run tabletop campaigns, triage encounter hooks, rank Tarokka/fate branches, or decide between competing plot threads, Mist paths, and factions in Barovia.
+
+Mist-shrouded Barovian valley and castle, AI generatedOpens in a new window
+Mist-shrouded Barovian valley and castle. Source: eBay
+Core Purpose: "Sort, Score & Decide" in Barovia
+In a Gothic domain like Barovia, decisions rarely have clean "good vs. evil" outcomes—they involve Mist peril, faction fallout, resource strain, and narrative payoff. A Barovian decision engine takes raw campaign hooks, NPC rumors, locations, or Tarokka draws and runs them through three stages:
+
+Sort: Categorizes entries into clear campaign buckets (e.g., Immediate Threat, Tarokka / Relic Lead, Safe Haven / Ally, Mist Hazard, Moral Bargain).
+
+Score: Evaluates each entry across weighted Barovian axes (1–10 scale):
+
+Peril & Mist Risk: Exposure to wolves, Mists, traps, or Strahd's scrying.
+
+Story & Relic Leverage: Connection to prophecies, allies, or key items.
+
+Party & Resource Cost: Toll on hit points, spell slots, daylight/holy gear, or time before dusk.
+
+Faction & Moral Fallout: Impact on Vallaki, Krezk, the Vistani, or Keepers of the Feather.
+
+Decide: Uses Gemini structured scoring and rule weights to rank options, flag hidden catches, and recommend a concrete next move for the session.
+
+Recommended App Architecture (Google AI Studio)
+Frontend: React + TypeScript + Vite with a clean tabletop ledger layout—filter tabs for Sorted Buckets, a Weighted Score Matrix, and a Decision Brief card for the top-ranked path.
+
+AI Engine: @google/genai SDK calling gemini-2.5-flash with a strict JSON schema (responseSchema) so every entry returns consistent category tags, numeric axis scores, a composite priority score, and a concise DM/player rationale.
+
+Campaign State: Local browser storage (localStorage) plus JSON import/export so you can save session snapshots between games or pair it alongside tools like Mists & Margin Notes or Vistani Tarot Guide.
+
+Starter TypeScript Schema & Gemini Prompt Logic
+Use this schema in your AI Studio app to force structured Sort, Score & Decide output from a batch of Barovian leads or dilemmas:
+
+TypeScript
+import { GoogleGenAI, Type, Schema } from "@google/genai";
+
+export interface BaroviaOption {
+  id: string;
+  title: string;
+  bucket:
+    | "Immediate Threat"
+    | "Prophecy & Relic"
+    | "Safe Haven & Ally"
+    | "Mist & Travel"
+    | "Dark Bargain";
+  scores: {
+    perilRisk: number;
+    storyLeverage: number;
+    resourceCost: number;
+    moralFallout: number;
+  };
+  weightedScore: number;
+  verdict: "Pursue Now" | "Prep First" | "Hold / Risky" | "Avoid";
+  rationale: string;
+  watchout: string;
+}
+
+const baroviaDecisionSchema: Schema = {
+  type: Type.ARRAY,
+  items: {
+    type: Type.OBJECT,
+    properties: {
+      id: { type: Type.STRING },
+      title: { type: Type.STRING },
+      bucket: {
+        type: Type.STRING,
+        enum: [
+          "Immediate Threat",
+          "Prophecy & Relic",
+          "Safe Haven & Ally",
+          "Mist & Travel",
+          "Dark Bargain",
+        ],
+      },
+      scores: {
+        type: Type.OBJECT,
+        properties: {
+          perilRisk: { type: Type.INTEGER },
+          storyLeverage: { type: Type.INTEGER },
+          resourceCost: { type: Type.INTEGER },
+          moralFallout: { type: Type.INTEGER },
+        },
+        required: ["perilRisk", "storyLeverage", "resourceCost", "moralFallout"],
+      },
+      weightedScore: { type: Type.NUMBER },
+      verdict: {
+        type: Type.STRING,
+        enum: ["Pursue Now", "Prep First", "Hold / Risky", "Avoid"],
+      },
+      rationale: { type: Type.STRING },
+      watchout: { type: Type.STRING },
+    },
+    required: [
+      "id",
+      "title",
+      "bucket",
+      "scores",
+      "weightedScore",
+      "verdict",
+      "rationale",
+      "watchout",
+    ],
+  },
+};
+
+export async function sortAndScoreBaroviaOptions(
+  apiKey: string,
+  contextNotes: string,
+  rawEntries: string[]
+): Promise<BaroviaOption[]> {
+  const ai = new GoogleGenAI({ apiKey });
+
+  const prompt = `
+You are a tactical campaign triage assistant for a Gothic horror tabletop game set in Barovia.
+Campaign Context: ${contextNotes}
+
+Sort, score (1-10 per axis), and decide on each entry below.
+Higher weightedScore means higher priority/value for the party right now.
+Factor in dusk/nightfall danger, Mists pressure, and moral trade-offs.
+
+Entries:
+${rawEntries.map((item, idx) => `${idx + 1}. ${item}`).join("\n")}
+`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: baroviaDecisionSchema,
+      temperature: 0.4,
+    },
+  });
+
+  return JSON.parse(response.text || "[]") as BaroviaOption[];
+}
+Practical Ways to Use It in Play
+Session Prep Triage: Paste 6–10 rumor notes or location hooks (e.g., festival in Vallaki, abbot's request at Krezk, Old Bonegrinder pastries, Vistani camp on the Svalich Road) and sort them by urgency and party readiness.
+
+Tarokka & Fate Crossroads: Score two competing leads drawn during a reading against current party supplies and time until sundown.
+
+Custom Weight Sliders: Let the user adjust sliders for Survival First vs. Plot & Relics vs. Low Moral Cost so the top Decide pick shifts dynamically with the table's playstyle.
+
+Design custom Barovia decision presets and scoring weights for survival, investigation, and moral dilemmas.
+To make the Barovia Sort, Score & Decide app feel distinct depending on whether your table is pushing through a grueling Mist trek, chasing a Tarokka clue, or navigating a faction bargain, you need dynamic weight profiles that reshape how weightedScore and verdict behave.
+
+Below is a set of three core decision presets—Survival Triage, Investigation & Relics, and Moral & Faction Dilemmas—along with normalized scoring math and TypeScript configuration ready to drop into your Google AI Studio app.
+
+How the Scoring Math Works
+Each entry is scored 1–10 on four axes (perilRisk, storyLeverage, resourceCost, moralFallout), where higher numbers mean greater intensity/severity on that axis.
+
+Because high peril, high resource cost, and heavy moral fallout usually pull against pursuing an option—while high story leverage pulls toward it—invert cost/risk axes (11 - score) when computing priority, then apply normalized preset weights so weights always sum to 1.00:
+
+Priority Score
+=
+w
+leverage
+⋅
+L
++
+w
+peril
+⋅
+(
+11
+−
+P
+)
++
+w
+resource
+⋅
+(
+11
+−
+R
+)
++
+w
+moral
+⋅
+(
+11
+−
+M
+)
+Priority Score=w 
+leverage
+​
+ ⋅L+w 
+peril
+​
+ ⋅(11−P)+w 
+resource
+​
+ ⋅(11−R)+w 
+moral
+​
+ ⋅(11−M)
+L
+L = storyLeverage (higher = stronger hook, relic, ally, or prophecy link)
+
+P
+P = perilRisk (lower risk yields a higher 
+(
+11
+−
+P
+)
+(11−P) safety bonus)
+
+R
+R = resourceCost (lower HP/spell/time/gear drain yields a higher 
+(
+11
+−
+R
+)
+(11−R) efficiency bonus)
+
+M
+M = moralFallout (lower faction/conscience blowback yields a higher 
+(
+11
+−
+M
+)
+(11−M) clean-conscience bonus)
+
+This keeps every weightedScore cleanly on a 1.0 to 10.0 scale across all presets.
+
+The Three Barovia Decision Presets
+1. Survival Triage (survival-triage)
+Built for low HP, depleted spell slots, looming dusk on the Svalich Road, Mist drift, or sheltering non-combatant companions/allies.
+
+Normalized Weights: Story Leverage 0.15 · Safety 
+(
+11
+−
+P
+)
+(11−P) 0.40 · Resource Efficiency 
+(
+11
+−
+R
+)
+(11−R) 0.35 · Clean Fallout 
+(
+11
+−
+M
+)
+(11−M) 0.10
+
+Verdict Thresholds:
+
+Pursue Now: weightedScore >= 7.2 and perilRisk <= 6 and resourceCost <= 6
+
+Prep First: weightedScore >= 5.5 when resourceCost >= 7 (rest, ration up, or wait for dawn/shelter first)
+
+Hold / Risky: 4.2 <= weightedScore < 5.5
+
+Avoid: weightedScore < 4.2 or perilRisk >= 9
+
+Best When: The party is out of healing, sundown is near, or a Mist hazard threatens immediate attrition.
+
+2. Investigation & Relics (investigation-relics)
+Built for Tarokka readings, Amber Temple/Castle Ravenloft leads, tracking Vistani caravan routes, or piecing together political secrets in Vallaki or Krezk.
+
+Normalized Weights: Story Leverage 0.50 · Safety 
+(
+11
+−
+P
+)
+(11−P) 0.15 · Resource Efficiency 
+(
+11
+−
+R
+)
+(11−R) 0.20 · Clean Fallout 
+(
+11
+−
+M
+)
+(11−M) 0.15
+
+Verdict Thresholds:
+
+Pursue Now: weightedScore >= 6.6 and storyLeverage >= 7
+
+Prep First: storyLeverage >= 7 but resourceCost >= 7 (gather wards, silvered/sunlight prep, or intel first)
+
+Hold / Risky: 4.5 <= weightedScore < 6.6
+
+Avoid: weightedScore < 4.5 or (storyLeverage <= 3 and perilRisk >= 7)
+
+Best When: You have enough buffer to chase high-value clues and don't want routine travel risk or minor friction burying critical leads.
+
+3. Moral & Faction Dilemmas (moral-dilemmas)
+Built for high-stakes bargains, festival politics, Abbot/Burgomaster/Vistani tensions, or choices where every path carries social or ethical consequences.
+
+Normalized Weights: Story Leverage 0.25 · Safety 
+(
+11
+−
+P
+)
+(11−P) 0.15 · Resource Efficiency 
+(
+11
+−
+R
+)
+(11−R) 0.15 · Clean Fallout 
+(
+11
+−
+M
+)
+(11−M) 0.45
+
+Verdict Thresholds:
+
+Pursue Now: weightedScore >= 6.8 and moralFallout <= 5
+
+Prep First: moralFallout >= 7 and storyLeverage >= 6 (seek leverage, witnesses, or alternate terms before committing)
+
+Hold / Risky: 4.5 <= weightedScore < 6.8
+
+Avoid: weightedScore < 4.5 or moralFallout >= 9
+
+Best When: Reputation, alliances, or ethical lines are the real currency—and a single reckless promise can lock out whole factions or trigger lasting blowback.
+
+TypeScript Presets & Scoring Helper
+Add this module to your Google AI Studio React/TypeScript project so users can switch presets with one click or fine-tune sliders while keeping exact deterministic math:
+
+TypeScript
+export type PresetId = "survival-triage" | "investigation-relics" | "moral-dilemmas";
+
+export interface AxisScores {
+  perilRisk: number;      // 1-10 (10 = extreme danger / Mists / dusk)
+  storyLeverage: number;  // 1-10 (10 = major relic / Tarokka / key truth)
+  resourceCost: number;   // 1-10 (10 = heavy HP/slots/time/gear drain)
+  moralFallout: number;   // 1-10 (10 = severe faction / ethical blowback)
+}
+
+export interface ScoringWeights {
+  storyLeverage: number;
+  safetyBonus: number;      // applied to (11 - perilRisk)
+  resourceEfficiency: number; // applied to (11 - resourceCost)
+  cleanFallout: number;     // applied to (11 - moralFallout)
+}
+
+export interface BaroviaPreset {
+  id: PresetId;
+  name: string;
+  tagline: string;
+  weights: ScoringWeights;
+  promptFocus: string;
+}
+
+export const BAROVIA_PRESETS: Record<PresetId, BaroviaPreset> = {
+  "survival-triage": {
+    id: "survival-triage",
+    name: "Survival Triage",
+    tagline: "Prioritizes staying alive, conserving resources, and beating dusk or the Mists.",
+    weights: {
+      storyLeverage: 0.15,
+      safetyBonus: 0.4,
+      resourceEfficiency: 0.35,
+      cleanFallout: 0.1,
+    },
+    promptFocus:
+      "Weight immediate survivability, sundown/Mist exposure, and spell/HP/supply conservation above long-term plot gains.",
+  },
+  "investigation-relics": {
+    id: "investigation-relics",
+    name: "Investigation & Relics",
+    tagline: "Prioritizes Tarokka leads, artifacts, and high-value mysteries over routine caution.",
+    weights: {
+      storyLeverage: 0.5,
+      safetyBonus: 0.15,
+      resourceEfficiency: 0.2,
+      cleanFallout: 0.15,
+    },
+    promptFocus:
+      "Weight prophecy threads, relics, NPC secrets, and progression leads heavily; tolerate moderate risk if clue payoff is high.",
+  },
+  "moral-dilemmas": {
+    id: "moral-dilemmas",
+    name: "Moral & Faction Dilemmas",
+    tagline: "Prioritizes faction standing, hard bargains, and ethical trade-offs.",
+    weights: {
+      storyLeverage: 0.25,
+      safetyBonus: 0.15,
+      resourceEfficiency: 0.15,
+      cleanFallout: 0.45,
+    },
+    promptFocus:
+      "Weight faction loyalty, collateral harm, oaths, and long-term ethical consequences as the primary decision driver.",
+  },
+};
+
+export function normalizeWeights(raw: ScoringWeights): ScoringWeights {
+  const sum =
+    raw.storyLeverage +
+    raw.safetyBonus +
+    raw.resourceEfficiency +
+    raw.cleanFallout;
+
+  if (sum <= 0) {
+    return {
+      storyLeverage: 0.25,
+      safetyBonus: 0.25,
+      resourceEfficiency: 0.25,
+      cleanFallout: 0.25,
+    };
+  }
+
+  return {
+    storyLeverage: raw.storyLeverage / sum,
+    safetyBonus: raw.safetyBonus / sum,
+    resourceEfficiency: raw.resourceEfficiency / sum,
+    cleanFallout: raw.cleanFallout / sum,
+  };
+}
+
+export function computeWeightedScore(
+  scores: AxisScores,
+  rawWeights: ScoringWeights
+): number {
+  const w = normalizeWeights(rawWeights);
+  const total =
+    w.storyLeverage * scores.storyLeverage +
+    w.safetyBonus * (11 - scores.perilRisk) +
+    w.resourceEfficiency * (11 - scores.resourceCost) +
+    w.cleanFallout * (11 - scores.moralFallout);
+
+  return Number(total.toFixed(2));
+}
+Quick Example: Same Hook Under Two Presets
+Suppose an option is "Enter Old Bonegrinder at late afternoon to investigate missing children" with axis scores:
+
+storyLeverage: 8 (strong clue/hook)
+
+perilRisk: 8 (high danger)
+
+resourceCost: 7 (heavy combat/resource toll)
+
+moralFallout: 7 (grim ethical stakes)
+
+Under Investigation & Relics:
+
+0.50
+(
+8
+)
++
+0.15
+(
+3
+)
++
+0.20
+(
+4
+)
++
+0.15
+(
+4
+)
+=
+4.00
++
+0.45
++
+0.80
++
+0.60
+=
+5.85
+0.50(8)+0.15(3)+0.20(4)+0.15(4)=4.00+0.45+0.80+0.60=5.85
+Because storyLeverage is high (8) while resourceCost is steep (7), it flags as Prep First—gather intel, daylight/warding prep, and full party resources before committing.
+
+Under Survival Triage:
+
+0.15
+(
+8
+)
++
+0.40
+(
+3
+)
++
+0.35
+(
+4
+)
++
+0.10
+(
+4
+)
+=
+1.20
++
+1.20
++
+1.40
++
+0.40
+=
+4.20
+0.15(8)+0.40(3)+0.35(4)+0.10(4)=1.20+1.20+1.40+0.40=4.20
+With safety and resource conservation weighted at 0.75 combined, the score drops sharply to 4.20 (Hold / Risky or Avoid if dusk is imminent).
+
+Want the full single-file React and TypeScript app code with these presets wired in?
+
+Yes
+Generate full single-file React and TypeScript code for a Barovia Sort, Score, and Decide app using @google/genai and gemini-2.5-flash with the Survival Triage, Investigation & Relics, and Moral & Faction Dilemmas presets.
+Here is a complete, single-file React and TypeScript (App.tsx) implementation for Barovia Sort, Score & Decide, designed for Google AI Studio. It integrates @google/genai with gemini-2.5-flash and structured JSON output (responseSchema), alongside the three decision presets (Survival Triage, Investigation & Relics, and Moral & Faction Dilemmas), deterministic weighted score computation, preset/weight controls, bucket filtering, and localStorage persistence.
+
+Prerequisites in Google AI Studio
+Install @google/genai (and lucide-react if your template supports icon packages, though this single-file component uses clean inline SVG icons so it runs zero-dependency on icon packs).
+
+Set process.env.GEMINI_API_KEY in your Google AI Studio environment.
+
+Single-File React + TypeScript (App.tsx)
+TypeScript
+import React, { useEffect, useMemo, useState } from "react";
+import { GoogleGenAI, Schema, Type } from "@google/genai";
+
+export type PresetId =
+  | "survival-triage"
+  | "investigation-relics"
+  | "moral-dilemmas";
+
+export type BucketName =
+  | "Immediate Threat"
+  | "Prophecy & Relic"
+  | "Safe Haven & Ally"
+  | "Mist & Travel"
+  | "Dark Bargain";
+
+export type VerdictName =
+  | "Pursue Now"
+  | "Prep First"
+  | "Hold / Risky"
+  | "Avoid";
+
+export interface AxisScores {
+  perilRisk: number;      // 1-10 (10 = extreme danger / Mists / dusk)
+  storyLeverage: number;  // 1-10 (10 = major relic / Tarokka / key truth)
+  resourceCost: number;   // 1-10 (10 = heavy HP/slots/time/gear drain)
+  moralFallout: number;   // 1-10 (10 = severe faction / ethical blowback)
+}
+
+export interface ScoringWeights {
+  storyLeverage: number;
+  safetyBonus: number;       // applied to (11 - perilRisk)
+  resourceEfficiency: number; // applied to (11 - resourceCost)
+  cleanFallout: number;      // applied to (11 - moralFallout)
+}
+
+export interface BaroviaPreset {
+  id: PresetId;
+  name: string;
+  tagline: string;
+  weights: ScoringWeights;
+  promptFocus: string;
+}
+
+export interface GeminiDraftEvaluation {
+  id: string;
+  title: string;
+  bucket: BucketName;
+  scores: AxisScores;
+  rationale: string;
+  watchout: string;
+}
+
+export interface EvaluatedBaroviaOption extends GeminiDraftEvaluation {
+  weightedScore: number;
+  verdict: VerdictName;
+}
+
+const STORAGE_KEY = "barovia_sort_score_decide_v1";
+
+export const BAROVIA_PRESETS: Record<PresetId, BaroviaPreset> = {
+  "survival-triage": {
+    id: "survival-triage",
+    name: "Survival Triage",
+    tagline:
+      "Prioritizes staying alive, conserving resources, and beating dusk or the Mists.",
+    weights: {
+      storyLeverage: 0.15,
+      safetyBonus: 0.4,
+      resourceEfficiency: 0.35,
+      cleanFallout: 0.1,
+    },
+    promptFocus:
+      "Weight immediate survivability, sundown/Mist exposure, and spell/HP/supply conservation above long-term plot gains.",
+  },
+  "investigation-relics": {
+    id: "investigation-relics",
+    name: "Investigation & Relics",
+    tagline:
+      "Prioritizes Tarokka leads, artifacts, and high-value mysteries over routine caution.",
+    weights: {
+      storyLeverage: 0.5,
+      safetyBonus: 0.15,
+      resourceEfficiency: 0.2,
+      cleanFallout: 0.15,
+    },
+    promptFocus:
+      "Weight prophecy threads, relics, NPC secrets, and progression leads heavily; tolerate moderate risk if clue payoff is high.",
+  },
+  "moral-dilemmas": {
+    id: "moral-dilemmas",
+    name: "Moral & Faction Dilemmas",
+    tagline:
+      "Prioritizes faction standing, hard bargains, and ethical trade-offs.",
+    weights: {
+      storyLeverage: 0.25,
+      safetyBonus: 0.15,
+      resourceEfficiency: 0.15,
+      cleanFallout: 0.45,
+    },
+    promptFocus:
+      "Weight faction loyalty, collateral harm, oaths, and long-term ethical consequences as the primary decision driver.",
+  },
+};
+
+const ALL_BUCKETS: BucketName[] = [
+  "Immediate Threat",
+  "Prophecy & Relic",
+  "Safe Haven & Ally",
+  "Mist & Travel",
+  "Dark Bargain",
+];
+
+function clampScore(value: number): number {
+  if (Number.isNaN(value)) return 5;
+  return Math.max(1, Math.min(10, Math.round(value)));
+}
+
+export function normalizeWeights(raw: ScoringWeights): ScoringWeights {
+  const sum =
+    Math.max(0, raw.storyLeverage) +
+    Math.max(0, raw.safetyBonus) +
+    Math.max(0, raw.resourceEfficiency) +
+    Math.max(0, raw.cleanFallout);
+
+  if (sum <= 0) {
+    return {
+      storyLeverage: 0.25,
+      safetyBonus: 0.25,
+      resourceEfficiency: 0.25,
+      cleanFallout: 0.25,
+    };
+  }
+
+  return {
+    storyLeverage: Math.max(0, raw.storyLeverage) / sum,
+    safetyBonus: Math.max(0, raw.safetyBonus) / sum,
+    resourceEfficiency: Math.max(0, raw.resourceEfficiency) / sum,
+    cleanFallout: Math.max(0, raw.cleanFallout) / sum,
+  };
+}
+
+export function computeWeightedScore(
+  scores: AxisScores,
+  rawWeights: ScoringWeights
+): number {
+  const w = normalizeWeights(rawWeights);
+  const p = clampScore(scores.perilRisk);
+  const l = clampScore(scores.storyLeverage);
+  const r = clampScore(scores.resourceCost);
+  const m = clampScore(scores.moralFallout);
+
+  const total =
+    w.storyLeverage * l +
+    w.safetyBonus * (11 - p) +
+    w.resourceEfficiency * (11 - r) +
+    w.cleanFallout * (11 - m);
+
+  return Number(total.toFixed(2));
+}
+
+export function deriveVerdict(
+  presetId: PresetId,
+  scores: AxisScores,
+  weightedScore: number
+): VerdictName {
+  const p = clampScore(scores.perilRisk);
+  const l = clampScore(scores.storyLeverage);
+  const r = clampScore(scores.resourceCost);
+  const m = clampScore(scores.moralFallout);
+
+  if (presetId === "survival-triage") {
+    if (weightedScore < 4.2 || p >= 9) return "Avoid";
+    if (weightedScore >= 7.2 && p <= 6 && r <= 6) return "Pursue Now";
+    if (weightedScore >= 5.5 && r >= 7) return "Prep First";
+    return "Hold / Risky";
+  }
+
+  if (presetId === "investigation-relics") {
+    if (weightedScore < 4.5 || (l <= 3 && p >= 7)) return "Avoid";
+    if (weightedScore >= 6.6 && l >= 7) return "Pursue Now";
+    if (l >= 7 && r >= 7) return "Prep First";
+    return "Hold / Risky";
+  }
+
+  // moral-dilemmas
+  if (weightedScore < 4.5 || m >= 9) return "Avoid";
+  if (weightedScore >= 6.8 && m <= 5) return "Pursue Now";
+  if (m >= 7 && l >= 6) return "Prep First";
+  return "Hold / Risky";
+}
+
+const baroviaResponseSchema: Schema = {
+  type: Type.ARRAY,
+  items: {
+    type: Type.OBJECT,
+    properties: {
+      id: { type: Type.STRING },
+      title: { type: Type.STRING },
+      bucket: {
+        type: Type.STRING,
+        enum: ALL_BUCKETS,
+      },
+      scores: {
+        type: Type.OBJECT,
+        properties: {
+          perilRisk: { type: Type.INTEGER },
+          storyLeverage: { type: Type.INTEGER },
+          resourceCost: { type: Type.INTEGER },
+          moralFallout: { type: Type.INTEGER },
+        },
+        required: ["perilRisk", "storyLeverage", "resourceCost", "moralFallout"],
+      },
+      rationale: { type: Type.STRING },
+      watchout: { type: Type.STRING },
+    },
+    required: ["id", "title", "bucket", "scores", "rationale", "watchout"],
+  },
+};
+
+async function evaluateBaroviaEntries(
+  contextNotes: string,
+  entries: string[],
+  preset: BaroviaPreset,
+  normalizedWeights: ScoringWeights
+): Promise<GeminiDraftEvaluation[]> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error(
+      "Missing GEMINI_API_KEY in environment. Configure it in Google AI Studio before running triage."
+    );
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+
+  const prompt = `
+You are a tactical campaign triage engine for a Gothic horror tabletop game set in Barovia.
+Active Preset: ${preset.name} (${preset.id})
+Preset Guidance: ${preset.promptFocus}
+
+Effective Normalized Weights (for context):
+- Story Leverage (higher = stronger hook/relic/clue): ${normalizedWeights.storyLeverage.toFixed(2)}
+- Safety Bonus (applied to 11 - perilRisk): ${normalizedWeights.safetyBonus.toFixed(2)}
+- Resource Efficiency (applied to 11 - resourceCost): ${normalizedWeights.resourceEfficiency.toFixed(2)}
+- Clean Fallout (applied to 11 - moralFallout): ${normalizedWeights.cleanFallout.toFixed(2)}
+
+Campaign Context:
+${contextNotes || "No extra session notes provided."}
+
+For each entry below, assign:
+1. id: short slug/string id (e.g., "opt-1")
+2. title: concise, clear name for the hook or option
+3. bucket: one of "Immediate Threat", "Prophecy & Relic", "Safe Haven & Ally", "Mist & Travel", "Dark Bargain"
+4. scores: integers 1-10 for perilRisk, storyLeverage, resourceCost, and moralFallout (higher integer = stronger/more severe on that axis)
+5. rationale: 1-2 crisp sentences explaining why it fits the bucket and scores under the active preset
+6. watchout: 1 crisp warning about a hidden catch, dusk/Mist hazard, or faction consequence
+
+Entries to evaluate:
+${entries.map((e, i) => `${i + 1}. ${e}`).join("\n")}
+`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: baroviaResponseSchema,
+      temperature: 0.35,
+    },
+  });
+
+  const rawText = response.text || "[]";
+  const parsed = JSON.parse(rawText) as GeminiDraftEvaluation[];
+
+  return parsed.map((item, idx) => ({
+    id: item.id || `entry-${idx + 1}`,
+    title: item.title || entries[idx] || `Option ${idx + 1}`,
+    bucket: ALL_BUCKETS.includes(item.bucket) ? item.bucket : "Mist & Travel",
+    scores: {
+      perilRisk: clampScore(item.scores?.perilRisk ?? 5),
+      storyLeverage: clampScore(item.scores?.storyLeverage ?? 5),
+      resourceCost: clampScore(item.scores?.resourceCost ?? 5),
+      moralFallout: clampScore(item.scores?.moralFallout ?? 5),
+    },
+    rationale: item.rationale || "Evaluated against current Barovian conditions.",
+    watchout: item.watchout || "Watch for shifting Mists and encroaching nightfall.",
+  }));
+}
+
+const DEFAULT_CONTEXT =
+  "Two hours before sundown on the Svalich Road. Party has half spell slots remaining, moderate HP, two potions of healing, and a Tarokka reading pointing toward Vallaki and the Wizards of Wines.";
+
+const DEFAULT_ENTRIES_TEXT = [
+  "Push through the Svalich Woods toward Old Bonegrinder to investigate missing children before nightfall",
+  "Take shelter at a Vistani camp by the river and barter information about Madam Eva's card reading",
+  "Detour through rising silver Mists to retrieve a glinting locket spotted off the trail",
+  "Accept a Baron's emissary offer in Vallaki to attend a festival in exchange for public loyalty",
+].join("\n");
+
+function verdictBadgeClasses(verdict: VerdictName): string {
+  switch (verdict) {
+    case "Pursue Now":
+      return "bg-emerald-950/80 text-emerald-300 border-emerald-700/60";
+    case "Prep First":
+      return "bg-amber-950/80 text-amber-300 border-amber-700/60";
+    case "Hold / Risky":
+      return "bg-sky-950/80 text-sky-300 border-sky-700/60";
+    case "Avoid":
+      return "bg-rose-950/80 text-rose-300 border-rose-700/60";
+  }
+}
+
+export default function App() {
+  const [presetId, setPresetId] = useState<PresetId>("survival-triage");
+  const [weights, setWeights] = useState<ScoringWeights>(
+    BAROVIA_PRESETS["survival-triage"].weights
+  );
+  const [contextNotes, setContextNotes] = useState<string>(DEFAULT_CONTEXT);
+  const [rawEntriesText, setRawEntriesText] =
+    useState<string>(DEFAULT_ENTRIES_TEXT);
+  const [drafts, setDrafts] = useState<GeminiDraftEvaluation[]>([]);
+  const [selectedBucket, setSelectedBucket] = useState<"All" | BucketName>(
+    "All"
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Restore saved session state if available
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      const parsed = JSON.parse(saved);
+      if (parsed.presetId && BAROVIA_PRESETS[parsed.presetId as PresetId]) {
+        setPresetId(parsed.presetId);
+      }
+      if (parsed.weights) setWeights(parsed.weights);
+      if (typeof parsed.contextNotes === "string")
+        setContextNotes(parsed.contextNotes);
+      if (typeof parsed.rawEntriesText === "string")
+        setRawEntriesText(parsed.rawEntriesText);
+      if (Array.isArray(parsed.drafts)) setDrafts(parsed.drafts);
+    } catch {
+      // Ignore malformed storage
+    }
+  }, []);
+
+  // Persist session state
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          presetId,
+          weights,
+          contextNotes,
+          rawEntriesText,
+          drafts,
+        })
+      );
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [presetId, weights, contextNotes, rawEntriesText, drafts]);
+
+  const activePreset = BAROVIA_PRESETS[presetId];
+  const normalized = useMemo(() => normalizeWeights(weights), [weights]);
+
+  const rankedOptions: EvaluatedBaroviaOption[] = useMemo(() => {
+    return drafts
+      .map((d) => {
+        const weightedScore = computeWeightedScore(d.scores, weights);
+        const verdict = deriveVerdict(presetId, d.scores, weightedScore);
+        return {
+          ...d,
+          weightedScore,
+          verdict,
+        };
+      })
+      .sort((a, b) => b.weightedScore - a.weightedScore);
+  }, [drafts, weights, presetId]);
+
+  const visibleOptions = useMemo(() => {
+    if (selectedBucket === "All") return rankedOptions;
+    return rankedOptions.filter((opt) => opt.bucket === selectedBucket);
+  }, [rankedOptions, selectedBucket]);
+
+  const topDecision = rankedOptions[0] ?? null;
+
+  function handleSelectPreset(nextId: PresetId) {
+    setPresetId(nextId);
+    setWeights({ ...BAROVIA_PRESETS[nextId].weights });
+  }
+
+  function updateWeightField(key: keyof ScoringWeights, val: number) {
+    setWeights((prev) => ({
+      ...prev,
+      [key]: val,
+    }));
+  }
+
+  async function handleSortScoreDecide(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    const lines = rawEntriesText
+      .split("\n")
+      .map((line) => line.replace(/^\s*\d+[.)]\s*/, "").trim())
+      .filter(Boolean);
+
+    if (lines.length === 0) {
+      setErrorMsg("Enter at least one Barovia hook, rumor, or choice per line.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const evaluated = await evaluateBaroviaEntries(
+        contextNotes,
+        lines,
+        activePreset,
+        normalized
+      );
+      setDrafts(evaluated);
+      setSelectedBucket("All");
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Failed to evaluate entries."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function handleResetDemo() {
+    setPresetId("survival-triage");
+    setWeights({ ...BAROVIA_PRESETS["survival-triage"].weights });
+    setContextNotes(DEFAULT_CONTEXT);
+    setRawEntriesText(DEFAULT_ENTRIES_TEXT);
+    setDrafts([]);
+    setSelectedBucket("All");
+    setErrorMsg(null);
+    localStorage.removeItem(STORAGE_KEY);
+  }
+
+  return (
+    <div className="min-h-screen bg-stone-950 text-stone-100 selection:bg-amber-500/30 selection:text-amber-200">
+      <header className="border-b border-stone-800 bg-stone-900/70 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-400" />
+              <span className="text-xs font-semibold uppercase tracking-widest text-amber-400">
+                Barovia Campaign Ledger
+              </span>
+            </div>
+            <h1 className="mt-1 text-xl font-bold tracking-tight text-stone-100 sm:text-2xl">
+              Sort, Score &amp; Decide
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="rounded-md border border-stone-700 bg-stone-800/80 px-2.5 py-1 text-xs text-stone-300">
+              gemini-2.5-flash
+            </span>
+            <button
+              type="button"
+              onClick={handleResetDemo}
+              className="rounded-md border border-stone-700 bg-stone-800 px-3 py-1.5 text-xs font-medium text-stone-200 transition hover:bg-stone-700"
+            >
+              Reset Session
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-12">
+        {/* Left Column: Presets, Weights & Hook Input */}
+        <section className="space-y-6 lg:col-span-5">
+          {/* Preset Selector */}
+          <div className="rounded-xl border border-stone-800 bg-stone-900/80 p-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-300">
+              1. Decision Preset
+            </h2>
+            <p className="mt-1 text-xs text-stone-400">
+              Choose how the engine prioritizes survival, relics, or faction fallout.
+            </p>
+
+            <div className="mt-3 space-y-2">
+              {(Object.keys(BAROVIA_PRESETS) as PresetId[]).map((id) => {
+                const p = BAROVIA_PRESETS[id];
+                const active = id === presetId;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => handleSelectPreset(id)}
+                    className={`w-full rounded-lg border p-3 text-left transition ${
+                      active
+                        ? "border-amber-500/80 bg-amber-950/30 text-stone-100"
+                        : "border-stone-800 bg-stone-950/60 text-stone-300 hover:border-stone-700"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold">{p.name}</span>
+                      {active && (
+                        <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] font-medium text-amber-300">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-stone-400">{p.tagline}</p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Weight Sliders */}
+            <div className="mt-4 border-t border-stone-800 pt-4">
+              <div className="flex items-center justify-between text-xs text-stone-400">
+                <span className="font-medium text-stone-300">
+                  Normalized Weights
+                </span>
+                <span>Auto-normalized to 1.00</span>
+              </div>
+
+              <div className="mt-3 space-y-3 text-xs">
+                <div>
+                  <div className="flex justify-between text-stone-300">
+                    <span>Story &amp; Relic Leverage</span>
+                    <span className="font-mono text-amber-300">
+                      {normalized.storyLeverage.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={weights.storyLeverage}
+                    onChange={(e) =>
+                      updateWeightField(
+                        "storyLeverage",
+                        parseFloat(e.target.value)
+                      )
+                    }
+                    className="mt-1 w-full accent-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-stone-300">
+                    <span>Safety Bonus (Low Peril / Mists)</span>
+                    <span className="font-mono text-amber-300">
+                      {normalized.safetyBonus.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={weights.safetyBonus}
+                    onChange={(e) =>
+                      updateWeightField(
+                        "safetyBonus",
+                        parseFloat(e.target.value)
+                      )
+                    }
+                    className="mt-1 w-full accent-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-stone-300">
+                    <span>Resource Efficiency (Low Drain)</span>
+                    <span className="font-mono text-amber-300">
+                      {normalized.resourceEfficiency.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={weights.resourceEfficiency}
+                    onChange={(e) =>
+                      updateWeightField(
+                        "resourceEfficiency",
+                        parseFloat(e.target.value)
+                      )
+                    }
+                    className="mt-1 w-full accent-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-stone-300">
+                    <span>Clean Fallout (Low Faction/Moral Cost)</span>
+                    <span className="font-mono text-amber-300">
+                      {normalized.cleanFallout.toFixed(2)}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={weights.cleanFallout}
+                    onChange={(e) =>
+                      updateWeightField(
+                        "cleanFallout",
+                        parseFloat(e.target.value)
+                      )
+                    }
+                    className="mt-1 w-full accent-amber-400"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Context & Options Form */}
+          <form
+            onSubmit={handleSortScoreDecide}
+            className="space-y-4 rounded-xl border border-stone-800 bg-stone-900/80 p-4"
+          >
+            <div>
+              <label
+                htmlFor="barovia-context"
+                className="block text-sm font-semibold uppercase tracking-wider text-stone-300"
+              >
+                2. Session &amp; Mist Context
+              </label>
+              <textarea
+                id="barovia-context"
+                rows={3}
+                value={contextNotes}
+                onChange={(e) => setContextNotes(e.target.value)}
+                placeholder="Time of day, party HP/spell slots, Mist pressure, active Tarokka clues..."
+                className="mt-2 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-stone-200 placeholder-stone-500 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="barovia-entries"
+                className="block text-sm font-semibold uppercase tracking-wider text-stone-300"
+              >
+                3. Leads, Rumors &amp; Choices (One per line)
+              </label>
+              <textarea
+                id="barovia-entries"
+                rows={5}
+                value={rawEntriesText}
+                onChange={(e) => setRawEntriesText(e.target.value)}
+                placeholder="Enter one Barovia hook, location, or dilemma per line..."
+                className="mt-2 w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-xs text-stone-200 placeholder-stone-500 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+
+            {errorMsg && (
+              <div className="rounded-lg border border-rose-800 bg-rose-950/60 px-3 py-2 text-xs text-rose-200">
+                {errorMsg}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-stone-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isLoading
+                ? "Consulting the Mists (Scoring...)"
+                : "Sort, Score & Decide"}
+            </button>
+          </form>
+        </section>
+
+        {/* Right Column: Top Decision & Ranked Ledger */}
+        <section className="space-y-6 lg:col-span-7">
+          {/* Decision Banner */}
+          <div className="rounded-xl border border-stone-800 bg-stone-900/90 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold uppercase tracking-widest text-amber-400">
+                Recommended Path · {activePreset.name}
+              </span>
+              {topDecision && (
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${verdictBadgeClasses(
+                    topDecision.verdict
+                  )}`}
+                >
+                  {topDecision.verdict}
+                </span>
+              )}
+            </div>
+
+            {topDecision ? (
+              <div className="mt-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="text-lg font-bold text-stone-100">
+                    {topDecision.title}
+                  </h2>
+                  <div className="text-right">
+                    <span className="font-mono text-2xl font-bold text-amber-300">
+                      {topDecision.weightedScore.toFixed(2)}
+                    </span>
+                    <span className="ml-1 text-xs text-stone-400">/ 10.00</span>
+                  </div>
+                </div>
+
+                <p className="mt-2 text-sm text-stone-300">
+                  {topDecision.rationale}
+                </p>
+
+                <div className="mt-3 rounded-lg border border-amber-900/50 bg-amber-950/25 px-3 py-2 text-xs text-amber-200">
+                  <strong className="font-semibold">Watchout:</strong>{" "}
+                  {topDecision.watchout}
+                </div>
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-stone-400">
+                Run <strong>Sort, Score &amp; Decide</strong> on your Barovia
+                leads to rank options and highlight the strongest next move.
+              </p>
+            )}
+          </div>
+
+          {/* Bucket Filter Bar */}
+          {rankedOptions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {(["All", ...ALL_BUCKETS] as const).map((bucket) => {
+                const isSelected = selectedBucket === bucket;
+                return (
+                  <button
+                    key={bucket}
+                    type="button"
+                    onClick={() => setSelectedBucket(bucket)}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                      isSelected
+                        ? "border-amber-400 bg-amber-500/20 text-amber-200"
+                        : "border-stone-800 bg-stone-900 text-stone-400 hover:border-stone-700 hover:text-stone-200"
+                    }`}
+                  >
+                    {bucket}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Ranked Cards */}
+          <div className="space-y-4">
+            {visibleOptions.map((item, idx) => (
+              <article
+                key={item.id}
+                className="rounded-xl border border-stone-800 bg-stone-900/75 p-4 transition hover:border-stone-700"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded bg-stone-800 px-2 py-0.5 font-mono text-xs text-stone-300">
+                        #{idx + 1}
+                      </span>
+                      <span className="rounded bg-stone-800/80 px-2 py-0.5 text-xs text-stone-300">
+                        {item.bucket}
+                      </span>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${verdictBadgeClasses(
+                          item.verdict
+                        )}`}
+                      >
+                        {item.verdict}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 text-base font-semibold text-stone-100">
+                      {item.title}
+                    </h3>
+                  </div>
+
+                  <div className="text-right">
+                    <div className="font-mono text-xl font-bold text-amber-300">
+                      {item.weightedScore.toFixed(2)}
+                    </div>
+                    <div className="text-[11px] text-stone-500">
+                      Priority Score
+                    </div>
+                  </div>
+                </div>
+
+                {/* Axis Breakdown (1-10) */}
+                <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-stone-800/90 bg-stone-950/70 p-2.5 text-xs sm:grid-cols-4">
+                  <div>
+                    <span className="block text-[11px] text-stone-400">
+                      Story Leverage
+                    </span>
+                    <span className="font-mono font-semibold text-stone-200">
+                      {item.scores.storyLeverage}/10
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-stone-400">
+                      Peril &amp; Mist Risk
+                    </span>
+                    <span className="font-mono font-semibold text-stone-200">
+                      {item.scores.perilRisk}/10
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-stone-400">
+                      Resource Cost
+                    </span>
+                    <span className="font-mono font-semibold text-stone-200">
+                      {item.scores.resourceCost}/10
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] text-stone-400">
+                      Moral Fallout
+                    </span>
+                    <span className="font-mono font-semibold text-stone-200">
+                      {item.scores.moralFallout}/10
+                    </span>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-stone-300">
+                  {item.rationale}
+                </p>
+                <p className="mt-1.5 text-xs text-amber-200/90">
+                  <span className="font-semibold">Catch:</span> {item.watchout}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+How It Connects Everything
+Live Preset & Weight Recalculation: Switching between Survival Triage, Investigation & Relics, and Moral & Faction Dilemmas—or adjusting any weight slider—immediately recalculates weightedScore and verdict client-side without requiring another Gemini call.
+
+Structured Gemini Triage: Submitting hooks calls gemini-2.5-flash with responseSchema to assign bucket, scores (1–10), rationale, and watchout tailored to the active preset and session context.
+
+Skip to the latest Gemini result

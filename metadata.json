@@ -1,0 +1,6 @@
+{
+  "name": "Barovia Sort, Score & Decide",
+  "description": "Tactical Gothic campaign ledger for sorting Barovian leads, scoring Mist peril and Tarokka leverage, and choosing the party's next move.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
