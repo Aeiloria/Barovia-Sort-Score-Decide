@@ -92,7 +92,7 @@ export function CalibrationRail({
         </p>
 
         <div
-          className="mt-4 grid grid-cols-3 gap-1 bg-[#F2F4F7] p-1 border border-[#E2E6EC]"
+          className="mt-4 grid grid-cols-2 gap-1 bg-[#F2F4F7] p-1 border border-[#E2E6EC] sm:grid-cols-4"
           role="tablist"
           aria-label="Decision presets"
         >

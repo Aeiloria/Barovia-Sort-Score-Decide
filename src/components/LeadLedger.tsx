@@ -223,7 +223,7 @@ export function LeadLedger({
             </p>
 
             {/* Calibrated Yes/No Risk Gates Summary Strip */}
-            <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#ECEFF4] pt-4 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#ECEFF4] pt-4 sm:grid-cols-5">
               <div>
                 <span className="block text-[11px] text-[#646E7D]">
                   Dusk / Mist Trap
@@ -286,6 +286,28 @@ export function LeadLedger({
                       ).word
                     }
                   </span>
+                </div>
+              </div>
+              <div>
+                <span className="block text-[11px] text-[#646E7D]">
+                  Time Paradox
+                </span>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111418]">
+                    {topDecision.gates.temporalParadox
+                      ? formatPct(topDecision.gates.temporalParadox.probability)
+                      : "—"}
+                  </span>
+                  {topDecision.gates.temporalParadox && (
+                    <span
+                      className={`text-xs font-medium ${gateLabel(topDecision.gates.temporalParadox.probability).toneClass}`}
+                    >
+                      {
+                        gateLabel(topDecision.gates.temporalParadox.probability)
+                          .word
+                      }
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -677,6 +699,14 @@ export function LeadLedger({
                             {formatPct(item.gates.tarokkaAligned.probability)}
                           </strong>
                         </span>
+                        {item.gates.temporalParadox && (
+                          <span>
+                            Time paradox{" "}
+                            <strong className="font-mono tabular-nums text-[#111418]">
+                              {formatPct(item.gates.temporalParadox.probability)}
+                            </strong>
+                          </span>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-4 shrink-0">

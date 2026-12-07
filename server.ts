@@ -178,9 +178,26 @@ function extractInteractionJson(interaction: {
   return "";
 }
 
+const embeddingCache = new Map<string, number[]>();
+
+function cosineSimilarity(a: number[], b: number[]): number {
+  const len = Math.min(a.length, b.length);
+  if (len === 0) return 0;
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < len; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  const denom = Math.sqrt(normA) * Math.sqrt(normB);
+  return denom > 0 ? dot / denom : 0;
+}
+
 async function createServer() {
   const app = express();
-  app.use(express.json({ limit: "1mb" }));
+  app.use(express.json({ limit: "8mb" }));
 
   // Primary endpoint: Sort, Score & Risk-Gate via Gemini Decision 1 (ai.decisions.create)
   // paired with concise editorial rationale/watchout via gemini-4-hydrogen
@@ -232,7 +249,8 @@ async function createServer() {
         : "Balance survival, plot leverage, resource cost, and faction fallout.";
 
     const structuredPayload = {
-      campaign_setting: "Barovia (Gothic horror tabletop campaign)",
+      campaign_setting:
+        "Barovia & Ravenloft Domains of Dread (Vistani, Tarokka/Tarot Oracle, Manusa Time-Travel Gothic horror campaign)",
       session_context: contextNotes || "No extra session context provided.",
       entries: rawEntries.map((text, idx) => ({
         entry_number: idx + 1,
@@ -340,6 +358,17 @@ async function createServer() {
             "Primarily a tactical detour, shelter stop, distraction, or local errand.",
         },
       };
+
+      questions[`e${idx}_temporal_paradox`] = {
+        type: "noul",
+        instructions: `Given session_context, does ${ref} involve Manusa time travel, Mistway temporal drift, altering past Barovian eras, or timeline paradox risk?`,
+        criteria: {
+          true_description:
+            "Involves crossing a temporal rift, Manusa time-slip, Mistway era shift, memory alteration, or causality paradox risk.",
+          false_description:
+            "Stays grounded in the present timeline with no temporal drift or paradox exposure.",
+        },
+      };
     });
 
     const narrativePrompt = `You are a concise tabletop campaign tactician for a Gothic horror game in Barovia.
@@ -434,6 +463,7 @@ ${rawEntries.map((entry, idx) => `[${idx}] ${entry}`).join("\n")}`;
         const prepAns = answers[`e${idx}_needs_prep`];
         const factionAns = answers[`e${idx}_faction_blowback`];
         const tarokkaAns = answers[`e${idx}_tarokka_aligned`];
+        const temporalAns = answers[`e${idx}_temporal_paradox`];
 
         if (
           bucketAns?.type !== "choice" ||
@@ -444,7 +474,8 @@ ${rawEntries.map((entry, idx) => `[${idx}] ${entry}`).join("\n")}`;
           duskAns?.type !== "noul" ||
           prepAns?.type !== "noul" ||
           factionAns?.type !== "noul" ||
-          tarokkaAns?.type !== "noul"
+          tarokkaAns?.type !== "noul" ||
+          temporalAns?.type !== "noul"
         ) {
           throw new Error(
             `Incomplete calibrated decision response for entry #${idx + 1}.`
@@ -541,6 +572,10 @@ ${rawEntries.map((entry, idx) => `[${idx}] ${entry}`).join("\n")}`;
             tarokkaAligned: {
               probability: Number(tarokkaAns.noul.toFixed(3)),
               confidence: Number(tarokkaAns.confidence.toFixed(3)),
+            },
+            temporalParadox: {
+              probability: Number(temporalAns.noul.toFixed(3)),
+              confidence: Number(temporalAns.confidence.toFixed(3)),
             },
           },
           rationale:
@@ -639,6 +674,228 @@ ${rawEntries.map((entry, idx) => `[${idx}] ${entry}`).join("\n")}`;
         confidence: Number(answer.confidence.toFixed(3)),
         verdict: answer.noul >= 0.5 ? "Yes" : "No",
         checkedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      const { status, message } = extractApiError(err);
+      res.status(status).json({ error: message });
+    }
+  });
+
+  // Semantic & Multimodal Search/Matching via gemini-embedding-2 (cosine similarity)
+  app.post("/api/semantic-match", async (req, res) => {
+    const clients = getClients();
+    if (!clients) {
+      res.status(503).json({
+        error:
+          "GEMINI_API_KEY is not configured on the server. Add your key in Settings > Secrets.",
+      });
+      return;
+    }
+
+    const body = req.body as {
+      query?: unknown;
+      imageBase64?: unknown;
+      imageMimeType?: unknown;
+      candidates?: unknown;
+    };
+
+    const query = typeof body.query === "string" ? body.query.trim() : "";
+    const imageBase64 =
+      typeof body.imageBase64 === "string" ? body.imageBase64.trim() : "";
+    const imageMimeType =
+      typeof body.imageMimeType === "string" &&
+      /^image\/(png|jpeg|jpg|webp|gif)$/i.test(body.imageMimeType)
+        ? body.imageMimeType
+        : "image/jpeg";
+
+    if (!query && !imageBase64) {
+      res.status(400).json({
+        error:
+          "Provide a search query or upload a tarot/map image to match against the Oracle archive.",
+      });
+      return;
+    }
+
+    const rawCandidates = Array.isArray(body.candidates) ? body.candidates : [];
+    const candidates = rawCandidates
+      .filter(
+        (c): c is { id: string; text: string } =>
+          Boolean(c) &&
+          typeof c === "object" &&
+          typeof (c as { id?: unknown }).id === "string" &&
+          typeof (c as { text?: unknown }).text === "string" &&
+          (c as { text: string }).text.trim().length > 0
+      )
+      .slice(0, 40);
+
+    if (candidates.length === 0) {
+      res.status(400).json({ error: "No candidate entries provided for matching." });
+      return;
+    }
+
+    try {
+      // Build single multimodal or text query content for gemini-embedding-2
+      const queryParts: Array<
+        { text: string } | { inlineData: { data: string; mimeType: string } }
+      > = [];
+      if (query) {
+        queryParts.push({ text: query });
+      }
+      if (imageBase64) {
+        queryParts.push({
+          inlineData: {
+            data: imageBase64,
+            mimeType: imageMimeType,
+          },
+        });
+      }
+
+      const uncachedCandidates = candidates.filter(
+        (c) => !embeddingCache.has(c.text)
+      );
+
+      const [queryEmbedRes, candidateEmbedRes] = await Promise.all([
+        clients.textAi.models.embedContent({
+          model: "gemini-embedding-2",
+          contents: [{ parts: queryParts }],
+        }),
+        uncachedCandidates.length > 0
+          ? clients.textAi.models.embedContent({
+              model: "gemini-embedding-2",
+              contents: uncachedCandidates.map((c) => c.text),
+            })
+          : Promise.resolve(null),
+      ]);
+
+      const queryVector = queryEmbedRes.embeddings?.[0]?.values;
+      if (!Array.isArray(queryVector) || queryVector.length === 0) {
+        throw new Error("gemini-embedding-2 did not return a query vector.");
+      }
+
+      if (candidateEmbedRes?.embeddings) {
+        uncachedCandidates.forEach((cand, idx) => {
+          const vec = candidateEmbedRes.embeddings?.[idx]?.values;
+          if (Array.isArray(vec) && vec.length > 0) {
+            if (embeddingCache.size > 400) {
+              embeddingCache.clear();
+            }
+            embeddingCache.set(cand.text, vec);
+          }
+        });
+      }
+
+      const matches = candidates
+        .map((cand) => {
+          const vec = embeddingCache.get(cand.text);
+          const similarity = vec ? cosineSimilarity(queryVector, vec) : 0;
+          return {
+            id: cand.id,
+            similarity: Number(similarity.toFixed(4)),
+          };
+        })
+        .sort((a, b) => b.similarity - a.similarity);
+
+      res.json({
+        model: "gemini-embedding-2",
+        matches,
+      });
+    } catch (err) {
+      const { status, message } = extractApiError(err);
+      res.status(status).json({ error: message });
+    }
+  });
+
+  // Grounded Ravenloft / Vistani / Tarokka / Manusa Lore Research via free-tier gemini-4-hydrogen + Google Search
+  app.post("/api/lore-research", async (req, res) => {
+    const clients = getClients();
+    if (!clients) {
+      res.status(503).json({
+        error:
+          "GEMINI_API_KEY is not configured on the server. Add your key in Settings > Secrets.",
+      });
+      return;
+    }
+
+    const body = req.body as { topic?: unknown; contextNotes?: unknown };
+    const topic = typeof body.topic === "string" ? body.topic.trim() : "";
+    const contextNotes =
+      typeof body.contextNotes === "string" ? body.contextNotes.trim() : "";
+
+    if (!topic || topic.length < 3) {
+      res.status(400).json({
+        error: "Enter a Ravenloft, Vistani, Tarokka, or Manusa lore topic to research.",
+      });
+      return;
+    }
+
+    const prompt = `Research this tabletop RPG lore and campaign design topic across Ravenloft, Barovia, Vistani tasques (including the Manusa), Tarokka/Tarot readings, and Mistways / time-travel hooks:
+Topic: ${topic}
+Active Campaign Context: ${contextNotes || "General Barovia / Ravenloft campaign."}
+
+Write a concise, well-structured Dungeon Master reference brief (under 320 words) with:
+1. Canonical Lore & Domain Context
+2. Tarokka / Oracle & Manusa Time-Travel Angles
+3. Two Concrete Session Hooks (one sentence each)`;
+
+    try {
+      const interaction = await clients.textAi.interactions.create({
+        model: "gemini-4-hydrogen",
+        input: prompt,
+        tools: [{ type: "google_search" }],
+        generation_config: {
+          thinking_level: "low",
+        },
+      });
+
+      const summary = extractInteractionJson(interaction);
+      const sources: Array<{ title: string; url: string }> = [];
+      const seenUrls = new Set<string>();
+
+      const steps =
+        (interaction as {
+          steps?: Array<{
+            type?: string;
+            result?: unknown;
+            content?: unknown;
+          }>;
+        }).steps ?? [];
+
+      for (const step of steps) {
+        if (step.type === "google_search_result") {
+          const candidates = Array.isArray(step.result)
+            ? step.result
+            : Array.isArray(step.content)
+              ? step.content
+              : [];
+          for (const item of candidates) {
+            if (item && typeof item === "object") {
+              const url = (item as { url?: string; uri?: string }).url || (item as { uri?: string }).uri;
+              const title = (item as { title?: string }).title || url;
+              if (
+                typeof url === "string" &&
+                /^https?:\/\//i.test(url) &&
+                !seenUrls.has(url)
+              ) {
+                seenUrls.add(url);
+                sources.push({
+                  title: typeof title === "string" ? title : url,
+                  url,
+                });
+              }
+            }
+          }
+        }
+      }
+
+      if (!summary) {
+        throw new Error("No lore brief was returned for this query.");
+      }
+
+      res.json({
+        topic,
+        summary,
+        sources: sources.slice(0, 6),
+        researchedAt: new Date().toISOString(),
       });
     } catch (err) {
       const { status, message } = extractApiError(err);

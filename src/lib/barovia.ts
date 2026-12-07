@@ -1,7 +1,8 @@
 export type PresetId =
   | "survival-triage"
   | "investigation-relics"
-  | "moral-dilemmas";
+  | "moral-dilemmas"
+  | "temporal-oracle";
 
 export type BucketId =
   | "immediate_threat"
@@ -47,6 +48,7 @@ export interface RiskGates {
   needsPrep: GateReading;
   factionBlowback: GateReading;
   tarokkaAligned: GateReading;
+  temporalParadox?: GateReading;
 }
 
 export interface ScoringWeights {
@@ -159,7 +161,7 @@ export const BAROVIA_PRESETS: Record<PresetId, BaroviaPreset> = {
     name: "Moral & Faction Dilemmas",
     shortName: "Moral",
     tagline:
-      "Prioritizes faction standing, hard bargains, oaths, and ethical trade-offs across Barovia.",
+      "Prioritizes faction standing, hard bargains, oaths, and ethical trade-offs across Ravenloft.",
     bestWhen:
       "Reputation, alliances, or ethical lines are the real currency in Vallaki, Krezk, or Vistani camps.",
     weights: {
@@ -170,6 +172,23 @@ export const BAROVIA_PRESETS: Record<PresetId, BaroviaPreset> = {
     },
     promptFocus:
       "Weight faction loyalty, collateral harm, oaths, and long-term ethical consequences as the primary decision driver.",
+  },
+  "temporal-oracle": {
+    id: "temporal-oracle",
+    name: "Oracle & Manusa Time-Slip",
+    shortName: "Oracle",
+    tagline:
+      "Balances Tarokka prophecy leverage against Mistway drift, paradox fallout, and Manusa seer risks.",
+    bestWhen:
+      "Navigating Vistani Manusa time-travel rifts, High Deck tarot readings, or cross-domain Ravenloft Mistways.",
+    weights: {
+      storyLeverage: 0.4,
+      safetyBonus: 0.2,
+      resourceEfficiency: 0.1,
+      cleanFallout: 0.3,
+    },
+    promptFocus:
+      "Weight Tarokka prophecy alignment, Manusa temporal stability, and paradox/Mistway consequences heavily.",
   },
 };
 
@@ -185,6 +204,19 @@ export const CAMPAIGN_SCENARIOS: CampaignScenario[] = [
       "Take shelter at the Vistani camp by Tser Pool and barter supplies for insight on Madam Eva's card reading",
       "Detour through rising silver Mists to retrieve a glinting locket spotted off the muddy wagon trail",
       "Accept Baron Vargas's emissary offer in Vallaki to attend the Festival of the Blazing Sun in exchange for public loyalty",
+    ],
+  },
+  {
+    id: "manusa-timeslip",
+    label: "Manusa Time-Slip & Oracle",
+    recommendedPreset: "temporal-oracle",
+    contextNotes:
+      "Midnight at Tser Pool. A Manusa tasque raunie drew The Mists, The Seer, and The Ghost from the High Deck. A temporal Mistway has opened back toward 351 BC Castle Ravenloft on Tatyana's wedding eve, while Darkon's borders shudder in the fog.",
+    entries: [
+      "Step through the Manusa temporal Mistway into 351 BC Barovia to witness the wedding night before the curse fell",
+      "Ask Madam Eva to bind the party's memories to a silver Tarokka focus before attempting any time jump",
+      "Follow a Vistani caravan guide along an uncharted Mistway into Darkon to consult Kargatane chronomancy archives",
+      "Accept a whispered Dark Powers bargain offering a clean timeline reset at the cost of a party member's memories",
     ],
   },
   {
@@ -284,6 +316,13 @@ export function deriveVerdict(
     if (weightedScore < 4.5 || (l <= 3 && p >= 7)) return "Avoid";
     if (weightedScore >= 6.6 && l >= 7) return "Pursue Now";
     if (l >= 7 && r >= 7) return "Prep First";
+    return "Hold / Risky";
+  }
+
+  if (presetId === "temporal-oracle") {
+    if (weightedScore < 4.4 || (p >= 9 && m >= 8)) return "Avoid";
+    if (weightedScore >= 6.7 && l >= 7 && m <= 6) return "Pursue Now";
+    if (l >= 7 && (p >= 7 || m >= 7)) return "Prep First";
     return "Hold / Risky";
   }
 

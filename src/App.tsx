@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { CalibrationRail } from "./components/CalibrationRail";
+import { GoogleDrivePanel } from "./components/GoogleDrivePanel";
 import { LeadLedger } from "./components/LeadLedger";
+import { LoreResearchPanel } from "./components/LoreResearchPanel";
+import { OracleMatcherPanel } from "./components/OracleMatcherPanel";
 import { QuickCheckPanel } from "./components/QuickCheckPanel";
 import { SessionModal } from "./components/SessionModal";
 import {
@@ -305,18 +308,23 @@ export default function App() {
               Score Matrix
             </a>
             <a
-              href="#quick-checks"
+              href="#oracle-matcher"
               className="transition-colors hover:text-[#111418] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
-              Quick Checks
+              Oracle Match
             </a>
-            <button
-              type="button"
-              onClick={() => setIsSessionOpen(true)}
+            <a
+              href="#lore-research"
               className="transition-colors hover:text-[#111418] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
-              Session
-            </button>
+              Lore Brief
+            </a>
+            <a
+              href="#google-drive"
+              className="transition-colors hover:text-[#111418] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              Google Drive
+            </a>
           </nav>
 
           <div className="flex items-center shrink-0">
@@ -343,9 +351,9 @@ export default function App() {
               Sort, Score &amp; Decide
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[#525B68] sm:text-base">
-              Categorize Barovian rumors, Tarokka leads, and faction bargains
-              with calibrated rubric scoring, risk gates, and live preset
-              weighting.
+              Triage Barovia &amp; Ravenloft leads, Vistani Tarokka readings,
+              and Manusa time-travel crossroads with calibrated rubric scoring,
+              semantic oracle matching, and risk gates.
             </p>
           </div>
 
@@ -417,12 +425,42 @@ export default function App() {
               onRunInitialTriage={() => void runTriageEvaluation()}
             />
 
+            <OracleMatcherPanel
+              activeDrafts={drafts}
+              onAddLeadLine={(line) =>
+                setRawEntriesText((prev) =>
+                  prev.trim() ? `${prev.trim()}\n${line}` : line
+                )
+              }
+              onAppendContext={(snippet) =>
+                setContextNotes((prev) =>
+                  prev.trim() ? `${prev.trim()}\n\n${snippet}` : snippet
+                )
+              }
+            />
+
             <QuickCheckPanel
               contextNotes={contextNotes}
               entries={parsedEntries}
               checks={quickChecks}
               onAddCheck={(res) => setQuickChecks((prev) => [res, ...prev])}
               onClearChecks={() => setQuickChecks([])}
+            />
+
+            <LoreResearchPanel
+              contextNotes={contextNotes}
+              onAppendContext={(snippet) =>
+                setContextNotes((prev) =>
+                  prev.trim() ? `${prev.trim()}\n\n${snippet}` : snippet
+                )
+              }
+            />
+
+            <GoogleDrivePanel
+              snapshot={snapshot}
+              onImportSnapshot={handleImportSnapshot}
+              onImportContextText={(text) => setContextNotes(text)}
+              onImportLeadLines={(linesText) => setRawEntriesText(linesText)}
             />
           </div>
         </div>
