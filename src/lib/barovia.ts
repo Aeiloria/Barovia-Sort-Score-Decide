@@ -315,26 +315,26 @@ export function verdictTone(verdict: VerdictName): {
   switch (verdict) {
     case "Pursue Now":
       return {
-        text: "text-emerald-400",
-        bar: "bg-emerald-500",
+        text: "text-emerald-700",
+        bar: "bg-emerald-600",
         symbol: "Go",
       };
     case "Prep First":
       return {
-        text: "text-[#E2B472]",
-        bar: "bg-[#D4A15E]",
+        text: "text-[#9A5B13]",
+        bar: "bg-[#B46B18]",
         symbol: "Prep",
       };
     case "Hold / Risky":
       return {
-        text: "text-sky-400",
-        bar: "bg-sky-500",
+        text: "text-sky-700",
+        bar: "bg-sky-600",
         symbol: "Hold",
       };
     case "Avoid":
       return {
-        text: "text-rose-400",
-        bar: "bg-rose-500",
+        text: "text-rose-700",
+        bar: "bg-rose-600",
         symbol: "Stop",
       };
   }

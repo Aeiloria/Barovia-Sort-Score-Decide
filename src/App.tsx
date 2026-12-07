@@ -276,44 +276,44 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0D0F13] text-[#EAECEF] selection:bg-[#D4A15E]/30 selection:text-[#F5D7A4]">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#111418] selection:bg-[#9A5B13]/15 selection:text-[#6B3D08]">
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="border-b border-white/[0.08] bg-[#0D0F13]">
+      <header className="border-b border-[#E2E6EC] bg-white">
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-8 px-4 py-4 sm:px-6 lg:px-8">
           <a
             href="#top"
-            className="font-display text-2xl font-semibold tracking-tight text-[#F3F4F6] whitespace-nowrap shrink-0"
+            className="font-display text-2xl font-semibold tracking-tight text-[#111418] whitespace-nowrap shrink-0"
           >
             Barovia Ledger
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#9AA3B2]"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#525B68]"
           >
             <a
               href="#triage-controls"
-              className="transition-colors hover:text-[#F3F4F6] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="transition-colors hover:text-[#111418] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Triage
             </a>
             <a
               href="#score-matrix"
               onClick={handleNavScoreMatrix}
-              className="transition-colors hover:text-[#F3F4F6] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="transition-colors hover:text-[#111418] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Score Matrix
             </a>
             <a
               href="#quick-checks"
-              className="transition-colors hover:text-[#F3F4F6] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="transition-colors hover:text-[#111418] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Quick Checks
             </a>
             <button
               type="button"
               onClick={() => setIsSessionOpen(true)}
-              className="transition-colors hover:text-[#F3F4F6] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+              className="transition-colors hover:text-[#111418] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Session
             </button>
@@ -323,7 +323,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsSessionOpen(true)}
-              className="min-h-[40px] border border-white/[0.14] bg-[#151921] px-4 py-2 text-xs font-semibold text-[#EAECEF] transition-colors hover:border-[#D4A15E]/60 hover:text-[#E6BA7C] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A15E]"
+              className="min-h-[40px] border border-[#D4DAE3] bg-white px-4 py-2 text-xs font-semibold text-[#111418] transition-colors hover:border-[#111418] hover:bg-[#F7F8FA] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13]"
             >
               Import / Export
             </button>
@@ -337,20 +337,22 @@ export default function App() {
         className="mx-auto max-w-[1380px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10"
       >
         {/* Editorial Page Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E2E6EC] pb-6">
           <div className="max-w-2xl">
-            <h1 className="text-4xl font-semibold tracking-tight text-[#F3F4F6] sm:text-5xl">
+            <h1 className="text-4xl font-semibold tracking-tight text-[#111418] sm:text-5xl">
               Sort, Score &amp; Decide
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#9AA3B2] sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#525B68] sm:text-base">
               Categorize Barovian rumors, Tarokka leads, and faction bargains
               with calibrated rubric scoring, risk gates, and live preset
               weighting.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#8A93A3]">
-            <span>{activePreset.name}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E6775]">
+            <span className="font-medium text-[#111418]">
+              {activePreset.name}
+            </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
               {rankedOptions.length} evaluated
@@ -358,7 +360,7 @@ export default function App() {
             {chosenIds.length > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums text-[#E6BA7C]">
+                <span className="font-mono font-medium tabular-nums text-[#9A5B13]">
                   {chosenIds.length} chosen
                 </span>
               </>
@@ -427,21 +429,21 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="mt-16 border-t border-white/[0.07]">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-[#7D8696] sm:px-6 lg:px-8">
+      <footer className="mt-16 border-t border-[#E2E6EC] bg-white">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-[#5E6775] sm:px-6 lg:px-8">
           <span>Barovia Campaign Ledger · Saved automatically in browser</span>
           <div className="flex items-center gap-6">
             <button
               type="button"
               onClick={() => setIsSessionOpen(true)}
-              className="transition-colors hover:text-[#EAECEF]"
+              className="transition-colors hover:text-[#111418]"
             >
               Export Snapshot
             </button>
             <button
               type="button"
               onClick={handleResetSession}
-              className="transition-colors hover:text-[#EAECEF]"
+              className="transition-colors hover:text-[#111418]"
             >
               Reset Session
             </button>

@@ -71,14 +71,14 @@ export function QuickCheckPanel({
   return (
     <section
       id="quick-checks"
-      className="border border-white/[0.08] bg-[#13161C] p-6 sm:p-7"
+      className="border border-[#E2E6EC] bg-white p-6 sm:p-7"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-[#F3F4F6]">
+          <h2 className="text-2xl font-semibold text-[#111418]">
             Calibrated Yes / No Gate
           </h2>
-          <p className="mt-1 text-sm text-[#9AA3B2]">
+          <p className="mt-1 text-sm text-[#525B68]">
             Test a direct yes/no tactical question against your active session
             context and leads to get a calibrated probability reading.
           </p>
@@ -88,7 +88,7 @@ export function QuickCheckPanel({
           <button
             type="button"
             onClick={onClearChecks}
-            className="inline-flex items-center gap-1.5 text-xs text-[#8A93A3] transition-colors hover:text-[#EAECEF] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs text-[#646E7D] transition-colors hover:text-[#111418] whitespace-nowrap"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Clear history</span>
@@ -106,12 +106,12 @@ export function QuickCheckPanel({
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="e.g., Should the party rest at the Vistani camp before dusk?"
           aria-label="Yes or no tactical question"
-          className="min-h-[42px] flex-1 border border-white/[0.1] bg-[#0D0F13] px-3.5 py-2 text-sm text-[#EAECEF] placeholder-[#687182] focus:border-[#D4A15E] focus:outline-none"
+          className="min-h-[42px] flex-1 border border-[#D4DAE3] bg-white px-3.5 py-2 text-sm text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
         />
         <button
           type="submit"
           disabled={isChecking}
-          className="min-h-[42px] border border-[#D4A15E]/60 bg-[#D4A15E]/15 px-5 py-2 text-sm font-medium text-[#E6BA7C] transition-colors hover:bg-[#D4A15E]/25 disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A15E]"
+          className="min-h-[42px] border border-[#111418] bg-[#111418] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#252B36] disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13]"
         >
           {isChecking ? "Checking..." : "Run Check"}
         </button>
@@ -127,7 +127,7 @@ export function QuickCheckPanel({
               setQuestion(sample);
               void runCheck(sample);
             }}
-            className="border border-white/[0.07] bg-[#0D0F13] px-2.5 py-1 text-left text-xs text-[#9AA3B2] transition-colors hover:border-[#D4A15E]/40 hover:text-[#EAECEF] disabled:opacity-50"
+            className="border border-[#E2E6EC] bg-[#F7F8FA] px-2.5 py-1 text-left text-xs text-[#454D59] transition-colors hover:border-[#9A5B13] hover:bg-white hover:text-[#111418] disabled:opacity-50"
           >
             {sample}
           </button>
@@ -137,14 +137,14 @@ export function QuickCheckPanel({
       {errorMsg && (
         <div
           role="alert"
-          className="mt-4 border border-rose-500/40 bg-rose-950/35 px-3.5 py-2.5 text-xs text-rose-200"
+          className="mt-4 border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
         >
           {errorMsg}
         </div>
       )}
 
       {checks.length > 0 && (
-        <div className="mt-6 divide-y divide-white/[0.06] border-t border-white/[0.07]">
+        <div className="mt-6 divide-y divide-[#ECEFF4] border-t border-[#ECEFF4]">
           {checks.map((item) => {
             const isYes = item.verdict === "Yes";
             return (
@@ -153,13 +153,13 @@ export function QuickCheckPanel({
                 className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-[#EAECEF]">
+                  <p className="text-sm font-medium text-[#111418]">
                     {item.question}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#8A93A3]">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#5E6775]">
                     <span
                       className={`font-semibold ${
-                        isYes ? "text-emerald-400" : "text-rose-400"
+                        isYes ? "text-emerald-700" : "text-rose-700"
                       }`}
                     >
                       {item.verdict}
@@ -176,14 +176,14 @@ export function QuickCheckPanel({
                 </div>
 
                 <div className="w-full sm:w-44 shrink-0">
-                  <div className="flex justify-between font-mono text-[11px] tabular-nums text-[#8A93A3]">
+                  <div className="flex justify-between font-mono text-[11px] tabular-nums text-[#646E7D]">
                     <span>No</span>
                     <span>Yes</span>
                   </div>
-                  <div className="mt-1 h-1.5 w-full bg-white/[0.08]">
+                  <div className="mt-1 h-1.5 w-full bg-[#E8ECF2]">
                     <div
                       className={`h-full ${
-                        isYes ? "bg-emerald-400" : "bg-rose-400"
+                        isYes ? "bg-emerald-600" : "bg-rose-600"
                       }`}
                       style={{
                         width: `${Math.round(item.probability * 100)}%`,

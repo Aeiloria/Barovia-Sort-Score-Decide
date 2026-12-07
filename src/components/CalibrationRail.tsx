@@ -76,23 +76,23 @@ export function CalibrationRail({
   return (
     <aside
       id="triage-controls"
-      className="border border-white/[0.08] bg-[#13161C] divide-y divide-white/[0.07]"
+      className="border border-[#E2E6EC] bg-white divide-y divide-[#ECEFF4]"
     >
       {/* Section 1: Decision Presets */}
       <div className="p-5 sm:p-6">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-xl font-semibold text-[#F3F4F6]">
+          <h2 className="text-xl font-semibold text-[#111418]">
             01. Decision Preset
           </h2>
-          <span className="text-xs text-[#9AA3B2]">Live recalculation</span>
+          <span className="text-xs text-[#646E7D]">Live recalculation</span>
         </div>
-        <p className="mt-1.5 text-sm leading-relaxed text-[#9AA3B2]">
+        <p className="mt-1.5 text-sm leading-relaxed text-[#525B68]">
           Switch campaign priorities at any time to re-rank leads and update
           verdict thresholds immediately.
         </p>
 
         <div
-          className="mt-4 grid grid-cols-3 gap-1 bg-[#0D0F13] p-1 border border-white/[0.06]"
+          className="mt-4 grid grid-cols-3 gap-1 bg-[#F2F4F7] p-1 border border-[#E2E6EC]"
           role="tablist"
           aria-label="Decision presets"
         >
@@ -106,10 +106,10 @@ export function CalibrationRail({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectPreset(id)}
-                className={`px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A15E] ${
+                className={`px-2.5 py-2 text-xs font-medium transition-colors whitespace-nowrap truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13] ${
                   active
-                    ? "bg-[#1D222B] text-[#E6BA7C]"
-                    : "text-[#9AA3B2] hover:text-[#EAECEF]"
+                    ? "bg-white text-[#9A5B13] shadow-[0_1px_2px_rgba(17,20,24,0.06)]"
+                    : "text-[#525B68] hover:text-[#111418]"
                 }`}
               >
                 {preset.shortName}
@@ -118,10 +118,10 @@ export function CalibrationRail({
           })}
         </div>
 
-        <div className="mt-3.5 text-xs leading-relaxed text-[#C2C8D4]">
-          <p className="font-medium text-[#EAECEF]">{activePreset.name}</p>
-          <p className="mt-1 text-[#9AA3B2]">{activePreset.tagline}</p>
-          <p className="mt-1.5 text-[#8A93A3]">
+        <div className="mt-3.5 text-xs leading-relaxed text-[#454D59]">
+          <p className="font-semibold text-[#111418]">{activePreset.name}</p>
+          <p className="mt-1 text-[#525B68]">{activePreset.tagline}</p>
+          <p className="mt-1.5 text-[#646E7D]">
             Best when: {activePreset.bestWhen}
           </p>
         </div>
@@ -130,20 +130,20 @@ export function CalibrationRail({
       {/* Section 2: Normalized Weights */}
       <div className="p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold text-[#F3F4F6]">
+          <h2 className="text-xl font-semibold text-[#111418]">
             02. Weight Calibration
           </h2>
           {isCustomWeights ? (
             <button
               type="button"
               onClick={onResetWeights}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D4A15E] hover:text-[#E6BA7C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A15E]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A5B13] hover:text-[#78440A] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset weights</span>
             </button>
           ) : (
-            <span className="font-mono text-xs tabular-nums text-[#8A93A3]">
+            <span className="font-mono text-xs tabular-nums text-[#646E7D]">
               Sum 1.00
             </span>
           )}
@@ -157,11 +157,11 @@ export function CalibrationRail({
                 <div className="flex items-baseline justify-between gap-3">
                   <label
                     htmlFor={`weight-${key}`}
-                    className="text-xs font-medium text-[#DCE1EA]"
+                    className="text-xs font-medium text-[#1F242D]"
                   >
                     {label}
                   </label>
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#E6BA7C]">
+                  <span className="font-mono text-xs font-semibold tabular-nums text-[#9A5B13]">
                     {normVal.toFixed(2)}
                   </span>
                 </div>
@@ -177,7 +177,7 @@ export function CalibrationRail({
                   }
                   className="ledger-range mt-2 w-full"
                 />
-                <p className="mt-1 text-[11px] text-[#7D8696]">{hint}</p>
+                <p className="mt-1 text-[11px] text-[#646E7D]">{hint}</p>
               </div>
             );
           })}
@@ -188,13 +188,13 @@ export function CalibrationRail({
       <form onSubmit={onSubmit} className="p-5 sm:p-6 space-y-5">
         <div>
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-xl font-semibold text-[#F3F4F6]">
+            <h2 className="text-xl font-semibold text-[#111418]">
               03. Session Context &amp; Leads
             </h2>
           </div>
 
           <div className="mt-3">
-            <span className="block text-xs text-[#8A93A3] mb-2">
+            <span className="block text-xs text-[#646E7D] mb-2">
               Load sample crossroads
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -203,7 +203,7 @@ export function CalibrationRail({
                   key={sc.id}
                   type="button"
                   onClick={() => onLoadScenario(sc.id)}
-                  className="border border-white/[0.09] bg-[#0D0F13] px-2.5 py-1.5 text-xs text-[#C2C8D4] transition-colors hover:border-[#D4A15E]/50 hover:text-[#F3F4F6] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A15E]"
+                  className="border border-[#DCE1E8] bg-[#F7F8FA] px-2.5 py-1.5 text-xs text-[#37404D] transition-colors hover:border-[#9A5B13] hover:bg-white hover:text-[#111418] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13]"
                 >
                   {sc.label}
                 </button>
@@ -215,7 +215,7 @@ export function CalibrationRail({
         <div>
           <label
             htmlFor="barovia-context"
-            className="block text-xs font-medium text-[#DCE1EA]"
+            className="block text-xs font-medium text-[#1F242D]"
           >
             Session &amp; Mist Context
           </label>
@@ -225,7 +225,7 @@ export function CalibrationRail({
             value={contextNotes}
             onChange={(e) => onChangeContext(e.target.value)}
             placeholder="Time until sundown, party HP and spell slots, Mist pressure, active Tarokka clues..."
-            className="mt-2 w-full border border-white/[0.1] bg-[#0D0F13] px-3 py-2.5 text-sm leading-relaxed text-[#EAECEF] placeholder-[#687182] focus:border-[#D4A15E] focus:outline-none"
+            className="mt-2 w-full border border-[#D4DAE3] bg-white px-3 py-2.5 text-sm leading-relaxed text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
           />
         </div>
 
@@ -233,11 +233,11 @@ export function CalibrationRail({
           <div className="flex items-baseline justify-between gap-2">
             <label
               htmlFor="barovia-entries"
-              className="block text-xs font-medium text-[#DCE1EA]"
+              className="block text-xs font-medium text-[#1F242D]"
             >
               Leads, Rumors &amp; Choices (one per line)
             </label>
-            <span className="font-mono text-xs tabular-nums text-[#8A93A3]">
+            <span className="font-mono text-xs tabular-nums text-[#646E7D]">
               {entryCount} {entryCount === 1 ? "lead" : "leads"}
             </span>
           </div>
@@ -247,14 +247,14 @@ export function CalibrationRail({
             value={rawEntriesText}
             onChange={(e) => onChangeEntries(e.target.value)}
             placeholder="Enter one Barovia hook, location, or faction dilemma per line..."
-            className="mt-2 w-full border border-white/[0.1] bg-[#0D0F13] px-3 py-2.5 text-sm leading-relaxed text-[#EAECEF] placeholder-[#687182] focus:border-[#D4A15E] focus:outline-none"
+            className="mt-2 w-full border border-[#D4DAE3] bg-white px-3 py-2.5 text-sm leading-relaxed text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
           />
         </div>
 
         {errorMsg && (
           <div
             role="alert"
-            className="border border-rose-500/40 bg-rose-950/35 px-3.5 py-2.5 text-xs leading-relaxed text-rose-200"
+            className="border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs leading-relaxed text-rose-800"
           >
             {errorMsg}
           </div>
@@ -263,7 +263,7 @@ export function CalibrationRail({
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full min-h-[44px] bg-[#D4A15E] px-5 py-2.5 text-sm font-semibold text-[#0D0F13] transition-colors hover:bg-[#E2B472] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAECEF]"
+          className="w-full min-h-[44px] bg-[#111418] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#252B36] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13]"
         >
           {isLoading ? "Evaluating Leads..." : "Evaluate Leads"}
         </button>

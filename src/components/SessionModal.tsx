@@ -100,16 +100,16 @@ export function SessionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111418]/45 p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="session-modal-title"
     >
-      <div className="w-full max-w-xl border border-white/[0.12] bg-[#13161C] divide-y divide-white/[0.08]">
+      <div className="w-full max-w-xl border border-[#DCE1E8] bg-white shadow-lg divide-y divide-[#ECEFF4]">
         <div className="flex items-center justify-between px-6 py-4">
           <h2
             id="session-modal-title"
-            className="text-2xl font-semibold text-[#F3F4F6]"
+            className="text-2xl font-semibold text-[#111418]"
           >
             Session Snapshot
           </h2>
@@ -117,7 +117,7 @@ export function SessionModal({
             type="button"
             onClick={onClose}
             aria-label="Close session modal"
-            className="p-1.5 text-[#9AA3B2] transition-colors hover:text-[#EAECEF]"
+            className="p-1.5 text-[#5E6775] transition-colors hover:text-[#111418]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -125,10 +125,10 @@ export function SessionModal({
 
         <div className="space-y-5 p-6">
           <div>
-            <p className="text-xs font-medium text-[#DCE1EA]">
+            <p className="text-xs font-semibold text-[#111418]">
               Export current campaign state
             </p>
-            <p className="mt-1 text-xs text-[#8A93A3]">
+            <p className="mt-1 text-xs text-[#5E6775]">
               Saves your active preset, custom weights, session notes, evaluated
               leads, chosen paths, and yes/no checks.
             </p>
@@ -136,7 +136,7 @@ export function SessionModal({
               <button
                 type="button"
                 onClick={handleDownloadJson}
-                className="inline-flex min-h-[40px] items-center gap-2 bg-[#D4A15E] px-4 py-2 text-xs font-semibold text-[#0D0F13] transition-colors hover:bg-[#E2B472] whitespace-nowrap"
+                className="inline-flex min-h-[40px] items-center gap-2 bg-[#111418] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#252B36] whitespace-nowrap"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Download JSON</span>
@@ -144,22 +144,22 @@ export function SessionModal({
               <button
                 type="button"
                 onClick={handleCopyJson}
-                className="min-h-[40px] border border-white/[0.12] bg-[#0D0F13] px-4 py-2 text-xs font-medium text-[#EAECEF] transition-colors hover:border-white/[0.25] whitespace-nowrap"
+                className="min-h-[40px] border border-[#D4DAE3] bg-white px-4 py-2 text-xs font-medium text-[#111418] transition-colors hover:border-[#111418] whitespace-nowrap"
               >
                 Copy JSON
               </button>
             </div>
           </div>
 
-          <div className="border-t border-white/[0.07] pt-5">
+          <div className="border-t border-[#ECEFF4] pt-5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#DCE1EA]">
+              <p className="text-xs font-semibold text-[#111418]">
                 Import saved snapshot
               </p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E6BA7C] hover:text-[#F3D19C]"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A5B13] hover:text-[#78440A]"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Upload .json file</span>
@@ -177,14 +177,14 @@ export function SessionModal({
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
               placeholder="Or paste exported Barovia Ledger JSON here..."
-              className="mt-2.5 w-full border border-white/[0.1] bg-[#0D0F13] px-3 py-2 font-mono text-xs text-[#EAECEF] placeholder-[#687182] focus:border-[#D4A15E] focus:outline-none"
+              className="mt-2.5 w-full border border-[#D4DAE3] bg-[#F9FAFB] px-3 py-2 font-mono text-xs text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:bg-white focus:outline-none"
             />
             <div className="mt-2.5 flex items-center justify-between gap-3">
               <button
                 type="button"
                 disabled={!importText.trim()}
                 onClick={() => parseAndApply(importText)}
-                className="min-h-[38px] border border-[#D4A15E]/60 bg-[#D4A15E]/15 px-4 py-1.5 text-xs font-medium text-[#E6BA7C] transition-colors hover:bg-[#D4A15E]/25 disabled:opacity-40 whitespace-nowrap"
+                className="min-h-[38px] border border-[#9A5B13] bg-[#9A5B13]/10 px-4 py-1.5 text-xs font-semibold text-[#7D470C] transition-colors hover:bg-[#9A5B13]/20 disabled:opacity-40 whitespace-nowrap"
               >
                 Import Pasted JSON
               </button>
@@ -195,7 +195,7 @@ export function SessionModal({
                   onResetSession();
                   onClose();
                 }}
-                className="inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-300 transition-colors hover:text-rose-200 whitespace-nowrap"
+                className="inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:text-rose-900 whitespace-nowrap"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Reset Session</span>
@@ -204,10 +204,10 @@ export function SessionModal({
           </div>
 
           {statusMsg && (
-            <p className="text-xs text-emerald-400">{statusMsg}</p>
+            <p className="text-xs font-medium text-emerald-700">{statusMsg}</p>
           )}
           {errorMsg && (
-            <p role="alert" className="text-xs text-rose-300">
+            <p role="alert" className="text-xs font-medium text-rose-700">
               {errorMsg}
             </p>
           )}

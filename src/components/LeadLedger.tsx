@@ -72,15 +72,15 @@ const AXIS_ROWS: Array<{
 ];
 
 function gateLabel(prob: number): { word: string; toneClass: string } {
-  if (prob >= 0.65) return { word: "Likely", toneClass: "text-rose-300" };
-  if (prob >= 0.4) return { word: "Uncertain", toneClass: "text-[#E2B472]" };
-  return { word: "Low", toneClass: "text-emerald-300" };
+  if (prob >= 0.65) return { word: "Likely", toneClass: "text-rose-700" };
+  if (prob >= 0.4) return { word: "Uncertain", toneClass: "text-[#9A5B13]" };
+  return { word: "Low", toneClass: "text-emerald-700" };
 }
 
 function positiveGateLabel(prob: number): { word: string; toneClass: string } {
-  if (prob >= 0.65) return { word: "Strong", toneClass: "text-emerald-300" };
-  if (prob >= 0.4) return { word: "Moderate", toneClass: "text-[#E2B472]" };
-  return { word: "Low", toneClass: "text-[#9AA3B2]" };
+  if (prob >= 0.65) return { word: "Strong", toneClass: "text-emerald-700" };
+  if (prob >= 0.4) return { word: "Moderate", toneClass: "text-[#9A5B13]" };
+  return { word: "Low", toneClass: "text-[#646E7D]" };
 }
 
 export function LeadLedger({
@@ -158,10 +158,10 @@ export function LeadLedger({
   return (
     <section className="space-y-8">
       {/* Focal Anchor: Top Recommendation Brief */}
-      <div className="border border-white/[0.08] bg-[#13161C] p-6 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#9AA3B2]">
+      <div className="border border-[#E2E6EC] bg-white p-6 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#5E6775]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-[#E6BA7C]">
+            <span className="font-semibold text-[#9A5B13]">
               Recommended Path
             </span>
             <span aria-hidden="true">·</span>
@@ -180,7 +180,7 @@ export function LeadLedger({
             )}
           </div>
           {topDecision && (
-            <span className="font-mono text-xs tabular-nums text-[#8A93A3]">
+            <span className="font-mono text-xs tabular-nums text-[#646E7D]">
               Bucket confidence {formatPct(topDecision.bucketConfidence)}
             </span>
           )}
@@ -188,97 +188,97 @@ export function LeadLedger({
 
         {isLoading ? (
           <div className="mt-5 space-y-3 animate-pulse">
-            <div className="h-8 w-2/3 bg-white/[0.06]" />
-            <div className="h-4 w-full bg-white/[0.05]" />
-            <div className="h-4 w-4/5 bg-white/[0.04]" />
-            <div className="mt-5 grid grid-cols-2 gap-4 pt-4 border-t border-white/[0.06] sm:grid-cols-4">
+            <div className="h-8 w-2/3 bg-[#ECEFF4]" />
+            <div className="h-4 w-full bg-[#F2F4F7]" />
+            <div className="h-4 w-4/5 bg-[#F2F4F7]" />
+            <div className="mt-5 grid grid-cols-2 gap-4 pt-4 border-t border-[#ECEFF4] sm:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-10 bg-white/[0.05]" />
+                <div key={i} className="h-10 bg-[#F2F4F7]" />
               ))}
             </div>
           </div>
         ) : topDecision ? (
           <div className="mt-4">
             <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <h2 className="text-2xl font-semibold tracking-tight text-[#F3F4F6] sm:text-3xl max-w-2xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#111418] sm:text-3xl max-w-2xl">
                 {topDecision.title}
               </h2>
               <div className="text-right shrink-0">
-                <span className="font-mono text-3xl font-semibold tabular-nums text-[#E6BA7C]">
+                <span className="font-mono text-3xl font-semibold tabular-nums text-[#9A5B13]">
                   {topDecision.weightedScore.toFixed(2)}
                 </span>
-                <span className="ml-1 font-mono text-xs tabular-nums text-[#8A93A3]">
+                <span className="ml-1 font-mono text-xs tabular-nums text-[#646E7D]">
                   / 10.00
                 </span>
               </div>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-[#CBD1DC] max-w-3xl">
+            <p className="mt-3 text-sm leading-relaxed text-[#37404D] max-w-3xl">
               {topDecision.rationale}
             </p>
 
-            <p className="mt-3 text-xs leading-relaxed text-[#E2B472]">
-              <span className="font-semibold text-[#F0C98D]">Watchout: </span>
+            <p className="mt-3 text-xs leading-relaxed text-[#7D470C]">
+              <span className="font-semibold text-[#5E3507]">Watchout: </span>
               {topDecision.watchout}
             </p>
 
             {/* Calibrated Yes/No Risk Gates Summary Strip */}
-            <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/[0.07] pt-4 sm:grid-cols-4">
+            <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#ECEFF4] pt-4 sm:grid-cols-4">
               <div>
-                <span className="block text-[11px] text-[#8A93A3]">
+                <span className="block text-[11px] text-[#646E7D]">
                   Dusk / Mist Trap
                 </span>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#EAECEF]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111418]">
                     {formatPct(topDecision.gates.duskMistTrap.probability)}
                   </span>
                   <span
-                    className={`text-xs ${gateLabel(topDecision.gates.duskMistTrap.probability).toneClass}`}
+                    className={`text-xs font-medium ${gateLabel(topDecision.gates.duskMistTrap.probability).toneClass}`}
                   >
                     {gateLabel(topDecision.gates.duskMistTrap.probability).word}
                   </span>
                 </div>
               </div>
               <div>
-                <span className="block text-[11px] text-[#8A93A3]">
+                <span className="block text-[11px] text-[#646E7D]">
                   Prep Required
                 </span>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#EAECEF]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111418]">
                     {formatPct(topDecision.gates.needsPrep.probability)}
                   </span>
                   <span
-                    className={`text-xs ${gateLabel(topDecision.gates.needsPrep.probability).toneClass}`}
+                    className={`text-xs font-medium ${gateLabel(topDecision.gates.needsPrep.probability).toneClass}`}
                   >
                     {gateLabel(topDecision.gates.needsPrep.probability).word}
                   </span>
                 </div>
               </div>
               <div>
-                <span className="block text-[11px] text-[#8A93A3]">
+                <span className="block text-[11px] text-[#646E7D]">
                   Faction Blowback
                 </span>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#EAECEF]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111418]">
                     {formatPct(topDecision.gates.factionBlowback.probability)}
                   </span>
                   <span
-                    className={`text-xs ${gateLabel(topDecision.gates.factionBlowback.probability).toneClass}`}
+                    className={`text-xs font-medium ${gateLabel(topDecision.gates.factionBlowback.probability).toneClass}`}
                   >
                     {gateLabel(topDecision.gates.factionBlowback.probability).word}
                   </span>
                 </div>
               </div>
               <div>
-                <span className="block text-[11px] text-[#8A93A3]">
+                <span className="block text-[11px] text-[#646E7D]">
                   Tarokka Aligned
                 </span>
                 <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[#EAECEF]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#111418]">
                     {formatPct(topDecision.gates.tarokkaAligned.probability)}
                   </span>
                   <span
-                    className={`text-xs ${positiveGateLabel(topDecision.gates.tarokkaAligned.probability).toneClass}`}
+                    className={`text-xs font-medium ${positiveGateLabel(topDecision.gates.tarokkaAligned.probability).toneClass}`}
                   >
                     {
                       positiveGateLabel(
@@ -293,10 +293,10 @@ export function LeadLedger({
         ) : (
           <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-2xl font-semibold text-[#F3F4F6]">
+              <h2 className="text-2xl font-semibold text-[#111418]">
                 No leads evaluated yet
               </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#9AA3B2]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#525B68]">
                 Run calibrated triage on your current Barovia leads to sort each
                 option into campaign buckets, score all four risk and leverage
                 axes, and surface hidden Mist or faction catches.
@@ -305,7 +305,7 @@ export function LeadLedger({
             <button
               type="button"
               onClick={onRunInitialTriage}
-              className="min-h-[42px] bg-[#D4A15E] px-5 py-2.5 text-sm font-semibold text-[#0D0F13] transition-colors hover:bg-[#E2B472] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EAECEF]"
+              className="min-h-[42px] bg-[#111418] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#252B36] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13]"
             >
               Evaluate Sample Leads
             </button>
@@ -319,7 +319,7 @@ export function LeadLedger({
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Interactive Bucket Filter Controls */}
             <div
-              className="flex flex-wrap items-center gap-1 border border-white/[0.08] bg-[#13161C] p-1"
+              className="flex flex-wrap items-center gap-1 border border-[#E2E6EC] bg-white p-1"
               role="tablist"
               aria-label="Filter by bucket"
             >
@@ -333,10 +333,10 @@ export function LeadLedger({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => onSelectBucket(bucket)}
-                    className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A15E] ${
+                    className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13] ${
                       isSelected
-                        ? "bg-[#202631] text-[#E6BA7C]"
-                        : "text-[#9AA3B2] hover:text-[#EAECEF]"
+                        ? "bg-[#F2F4F7] text-[#9A5B13]"
+                        : "text-[#525B68] hover:text-[#111418]"
                     }`}
                   >
                     {bucket}{" "}
@@ -350,7 +350,7 @@ export function LeadLedger({
 
             {/* View Switcher */}
             <div
-              className="flex items-center gap-1 border border-white/[0.08] bg-[#13161C] p-1 shrink-0"
+              className="flex items-center gap-1 border border-[#E2E6EC] bg-white p-1 shrink-0"
               role="group"
               aria-label="Ledger view mode"
             >
@@ -359,8 +359,8 @@ export function LeadLedger({
                 onClick={() => onChangeViewMode("cards")}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   viewMode === "cards"
-                    ? "bg-[#202631] text-[#F3F4F6]"
-                    : "text-[#9AA3B2] hover:text-[#EAECEF]"
+                    ? "bg-[#111418] text-white"
+                    : "text-[#525B68] hover:text-[#111418]"
                 }`}
               >
                 Ledger Cards
@@ -370,8 +370,8 @@ export function LeadLedger({
                 onClick={() => onChangeViewMode("matrix")}
                 className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   viewMode === "matrix"
-                    ? "bg-[#202631] text-[#F3F4F6]"
-                    : "text-[#9AA3B2] hover:text-[#EAECEF]"
+                    ? "bg-[#111418] text-white"
+                    : "text-[#525B68] hover:text-[#111418]"
                 }`}
               >
                 Score Matrix
@@ -382,7 +382,7 @@ export function LeadLedger({
           {/* Search Filter Bar */}
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7D8696]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7A8494]"
               aria-hidden="true"
             />
             <input
@@ -391,13 +391,13 @@ export function LeadLedger({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter evaluated leads by keyword, NPC, location, or bucket..."
               aria-label="Filter evaluated leads"
-              className="w-full border border-white/[0.08] bg-[#13161C] py-2 pl-9 pr-3 text-sm text-[#EAECEF] placeholder-[#6F7889] focus:border-[#D4A15E] focus:outline-none"
+              className="w-full border border-[#E2E6EC] bg-white py-2 pl-9 pr-3 text-sm text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
             />
           </div>
 
           {/* Filtered Empty State */}
           {filteredOptions.length === 0 ? (
-            <div className="border border-white/[0.08] bg-[#13161C] p-6 text-sm text-[#9AA3B2]">
+            <div className="border border-[#E2E6EC] bg-white p-6 text-sm text-[#525B68]">
               No leads match the current bucket or search filter.{" "}
               <button
                 type="button"
@@ -405,23 +405,25 @@ export function LeadLedger({
                   onSelectBucket("All");
                   setSearchQuery("");
                 }}
-                className="font-medium text-[#E6BA7C] underline underline-offset-4 hover:text-[#F3D19C]"
+                className="font-medium text-[#9A5B13] underline underline-offset-4 hover:text-[#78440A]"
               >
                 Clear filters
               </button>
             </div>
           ) : viewMode === "matrix" ? (
             /* High-Density Sortable Score Matrix Table */
-            <div className="overflow-x-auto border border-white/[0.08] bg-[#13161C]">
+            <div className="overflow-x-auto border border-[#E2E6EC] bg-white">
               <table className="w-full min-w-[740px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-[#8A93A3]">
-                    <th className="py-3 pl-4 pr-3 font-medium">Lead &amp; Bucket</th>
+                  <tr className="border-b border-[#E2E6EC] bg-[#F9FAFB] text-[#5E6775]">
+                    <th className="py-3 pl-4 pr-3 font-medium">
+                      Lead &amp; Bucket
+                    </th>
                     <th className="px-3 py-3 text-right font-medium">
                       <button
                         type="button"
                         onClick={() => handleSort("weightedScore")}
-                        className="inline-flex items-center gap-1 hover:text-[#EAECEF] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 hover:text-[#111418] whitespace-nowrap"
                       >
                         <span>Priority</span>
                         <ArrowDownUp className="h-3 w-3" aria-hidden="true" />
@@ -431,7 +433,7 @@ export function LeadLedger({
                       <button
                         type="button"
                         onClick={() => handleSort("storyLeverage")}
-                        className="inline-flex items-center gap-1 hover:text-[#EAECEF] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 hover:text-[#111418] whitespace-nowrap"
                       >
                         <span>Story</span>
                         <ArrowDownUp className="h-3 w-3" aria-hidden="true" />
@@ -441,7 +443,7 @@ export function LeadLedger({
                       <button
                         type="button"
                         onClick={() => handleSort("perilRisk")}
-                        className="inline-flex items-center gap-1 hover:text-[#EAECEF] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 hover:text-[#111418] whitespace-nowrap"
                       >
                         <span>Peril</span>
                         <ArrowDownUp className="h-3 w-3" aria-hidden="true" />
@@ -451,7 +453,7 @@ export function LeadLedger({
                       <button
                         type="button"
                         onClick={() => handleSort("resourceCost")}
-                        className="inline-flex items-center gap-1 hover:text-[#EAECEF] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 hover:text-[#111418] whitespace-nowrap"
                       >
                         <span>Cost</span>
                         <ArrowDownUp className="h-3 w-3" aria-hidden="true" />
@@ -461,7 +463,7 @@ export function LeadLedger({
                       <button
                         type="button"
                         onClick={() => handleSort("moralFallout")}
-                        className="inline-flex items-center gap-1 hover:text-[#EAECEF] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 hover:text-[#111418] whitespace-nowrap"
                       >
                         <span>Fallout</span>
                         <ArrowDownUp className="h-3 w-3" aria-hidden="true" />
@@ -471,7 +473,7 @@ export function LeadLedger({
                       <button
                         type="button"
                         onClick={() => handleSort("duskMistTrap")}
-                        className="inline-flex items-center gap-1 hover:text-[#EAECEF] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 hover:text-[#111418] whitespace-nowrap"
                       >
                         <span>Dusk Trap</span>
                         <ArrowDownUp className="h-3 w-3" aria-hidden="true" />
@@ -482,52 +484,52 @@ export function LeadLedger({
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06]">
+                <tbody className="divide-y divide-[#ECEFF4]">
                   {filteredOptions.map((item, idx) => {
                     const tone = verdictTone(item.verdict);
                     const isChosen = chosenIds.includes(item.id);
                     return (
                       <tr
                         key={item.id}
-                        className={`transition-colors hover:bg-white/[0.025] ${
-                          isChosen ? "bg-[#D4A15E]/[0.06]" : ""
+                        className={`transition-colors hover:bg-[#F7F8FA] ${
+                          isChosen ? "bg-[#FDF8F1]" : ""
                         }`}
                       >
                         <td className="py-3.5 pl-4 pr-3">
                           <div className="flex items-baseline gap-2">
-                            <span className="font-mono tabular-nums text-[#7D8696]">
+                            <span className="font-mono tabular-nums text-[#7A8494]">
                               #{idx + 1}
                             </span>
-                            <span className="font-medium text-[#EAECEF]">
+                            <span className="font-medium text-[#111418]">
                               {item.title}
                             </span>
                             {isChosen && (
-                              <span className="text-[11px] font-medium text-[#E6BA7C]">
+                              <span className="text-[11px] font-semibold text-[#9A5B13]">
                                 · Chosen
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-[#8A93A3]">
+                          <div className="mt-0.5 text-[11px] text-[#646E7D]">
                             {item.bucket} · {formatPct(item.bucketConfidence)}{" "}
                             confidence
                           </div>
                         </td>
-                        <td className="px-3 py-3.5 text-right font-mono text-sm font-semibold tabular-nums text-[#E6BA7C]">
+                        <td className="px-3 py-3.5 text-right font-mono text-sm font-semibold tabular-nums text-[#9A5B13]">
                           {item.weightedScore.toFixed(2)}
                         </td>
-                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#DCE1EA]">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#1F242D]">
                           {item.scores.storyLeverage.toFixed(1)}
                         </td>
-                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#DCE1EA]">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#1F242D]">
                           {item.scores.perilRisk.toFixed(1)}
                         </td>
-                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#DCE1EA]">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#1F242D]">
                           {item.scores.resourceCost.toFixed(1)}
                         </td>
-                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#DCE1EA]">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#1F242D]">
                           {item.scores.moralFallout.toFixed(1)}
                         </td>
-                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#C2C8D4]">
+                        <td className="px-3 py-3.5 text-right font-mono tabular-nums text-[#454D59]">
                           {formatPct(item.gates.duskMistTrap.probability)}
                         </td>
                         <td
@@ -543,7 +545,7 @@ export function LeadLedger({
             </div>
           ) : (
             /* Editorial Ranked Ledger List (Single Elevation, Hairline Dividers) */
-            <div className="border border-white/[0.08] bg-[#13161C] divide-y divide-white/[0.07]">
+            <div className="border border-[#E2E6EC] bg-white divide-y divide-[#ECEFF4]">
               {filteredOptions.map((item, idx) => {
                 const tone = verdictTone(item.verdict);
                 const isExpanded = expandedId === item.id;
@@ -553,14 +555,14 @@ export function LeadLedger({
                   <article
                     key={item.id}
                     className={`p-5 sm:p-6 transition-colors ${
-                      isChosen ? "bg-[#D4A15E]/[0.05]" : ""
+                      isChosen ? "bg-[#FDF8F1]" : ""
                     }`}
                   >
                     {/* Clean unboxed metadata header line */}
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#9AA3B2]">
-                          <span className="font-mono tabular-nums text-[#C2C8D4]">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#5E6775]">
+                          <span className="font-mono tabular-nums text-[#37404D]">
                             #{idx + 1}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -570,36 +572,36 @@ export function LeadLedger({
                             {item.verdict}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums text-[#8A93A3]">
+                          <span className="font-mono tabular-nums text-[#646E7D]">
                             {formatPct(item.bucketConfidence)} confidence
                           </span>
                           {isChosen && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-medium text-[#E6BA7C]">
+                              <span className="font-semibold text-[#9A5B13]">
                                 Chosen Path
                               </span>
                             </>
                           )}
                         </div>
 
-                        <h3 className="mt-2 font-display text-2xl font-semibold text-[#F3F4F6]">
+                        <h3 className="mt-2 font-display text-2xl font-semibold text-[#111418]">
                           {item.title}
                         </h3>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="font-mono text-2xl font-semibold tabular-nums text-[#E6BA7C]">
+                        <div className="font-mono text-2xl font-semibold tabular-nums text-[#9A5B13]">
                           {item.weightedScore.toFixed(2)}
                         </div>
-                        <div className="text-[11px] text-[#8A93A3]">
+                        <div className="text-[11px] text-[#646E7D]">
                           Priority score
                         </div>
                       </div>
                     </div>
 
                     {/* 4-Axis Rubric Breakdown */}
-                    <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-white/[0.06] py-4 sm:grid-cols-4">
+                    <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-[#ECEFF4] py-4 sm:grid-cols-4">
                       {AXIS_ROWS.map((axis) => {
                         const rawVal = item.scores[axis.key];
                         const effectiveVal = axis.inverted
@@ -611,25 +613,25 @@ export function LeadLedger({
 
                         return (
                           <div key={axis.key}>
-                            <div className="flex items-baseline justify-between gap-2 text-[11px] text-[#8A93A3]">
+                            <div className="flex items-baseline justify-between gap-2 text-[11px] text-[#5E6775]">
                               <span className="truncate">{axis.label}</span>
-                              <span className="font-mono text-xs font-medium tabular-nums text-[#EAECEF]">
+                              <span className="font-mono text-xs font-semibold tabular-nums text-[#111418]">
                                 {rawVal.toFixed(1)}
                               </span>
                             </div>
-                            <div className="mt-1.5 h-1 w-full bg-white/[0.08]">
+                            <div className="mt-1.5 h-1 w-full bg-[#E8ECF2]">
                               <div
                                 className={`h-full ${
                                   axis.inverted && rawVal >= 7
-                                    ? "bg-rose-400/80"
+                                    ? "bg-rose-600"
                                     : !axis.inverted && rawVal >= 7
-                                      ? "bg-emerald-400/80"
-                                      : "bg-[#D4A15E]/80"
+                                      ? "bg-emerald-600"
+                                      : "bg-[#B46B18]"
                                 }`}
                                 style={{ width: `${fillPct}%` }}
                               />
                             </div>
-                            <div className="mt-1 font-mono text-[10px] tabular-nums text-[#727B8C]">
+                            <div className="mt-1 font-mono text-[10px] tabular-nums text-[#646E7D]">
                               +{contrib.toFixed(2)} pts
                             </div>
                           </div>
@@ -638,11 +640,11 @@ export function LeadLedger({
                     </div>
 
                     {/* Rationale & Hidden Catch */}
-                    <p className="mt-4 text-sm leading-relaxed text-[#CBD1DC]">
+                    <p className="mt-4 text-sm leading-relaxed text-[#37404D]">
                       {item.rationale}
                     </p>
-                    <p className="mt-2 text-xs leading-relaxed text-[#E2B472]">
-                      <span className="font-semibold text-[#F0C98D]">
+                    <p className="mt-2 text-xs leading-relaxed text-[#7D470C]">
+                      <span className="font-semibold text-[#5E3507]">
                         Catch:{" "}
                       </span>
                       {item.watchout}
@@ -650,28 +652,28 @@ export function LeadLedger({
 
                     {/* Calibrated Risk Gates & Actions Row */}
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-4 pt-2 text-xs">
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[#9AA3B2]">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[#5E6775]">
                         <span>
                           Dusk trap{" "}
-                          <strong className="font-mono tabular-nums text-[#DCE1EA]">
+                          <strong className="font-mono tabular-nums text-[#111418]">
                             {formatPct(item.gates.duskMistTrap.probability)}
                           </strong>
                         </span>
                         <span>
                           Prep needed{" "}
-                          <strong className="font-mono tabular-nums text-[#DCE1EA]">
+                          <strong className="font-mono tabular-nums text-[#111418]">
                             {formatPct(item.gates.needsPrep.probability)}
                           </strong>
                         </span>
                         <span>
                           Faction blowback{" "}
-                          <strong className="font-mono tabular-nums text-[#DCE1EA]">
+                          <strong className="font-mono tabular-nums text-[#111418]">
                             {formatPct(item.gates.factionBlowback.probability)}
                           </strong>
                         </span>
                         <span>
                           Tarokka link{" "}
-                          <strong className="font-mono tabular-nums text-[#DCE1EA]">
+                          <strong className="font-mono tabular-nums text-[#111418]">
                             {formatPct(item.gates.tarokkaAligned.probability)}
                           </strong>
                         </span>
@@ -683,13 +685,19 @@ export function LeadLedger({
                           onClick={() =>
                             setExpandedId(isExpanded ? null : item.id)
                           }
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#9AA3B2] transition-colors hover:text-[#EAECEF] whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#525B68] transition-colors hover:text-[#111418] whitespace-nowrap"
                         >
                           <span>Calibration</span>
                           {isExpanded ? (
-                            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                            <ChevronUp
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                           ) : (
-                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            <ChevronDown
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
                           )}
                         </button>
 
@@ -698,8 +706,8 @@ export function LeadLedger({
                           onClick={() => onToggleChosen(item.id)}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap border ${
                             isChosen
-                              ? "border-[#D4A15E]/60 bg-[#D4A15E]/15 text-[#E6BA7C]"
-                              : "border-white/[0.1] bg-[#0D0F13] text-[#C2C8D4] hover:border-white/[0.2] hover:text-[#F3F4F6]"
+                              ? "border-[#9A5B13] bg-[#9A5B13]/10 text-[#7D470C]"
+                              : "border-[#D4DAE3] bg-white text-[#37404D] hover:border-[#111418] hover:text-[#111418]"
                           }`}
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -710,10 +718,10 @@ export function LeadLedger({
 
                     {/* Expandable Calibrated Distribution & Original Note */}
                     {isExpanded && (
-                      <div className="mt-4 border-t border-white/[0.06] pt-4 text-xs">
+                      <div className="mt-4 border-t border-[#ECEFF4] pt-4 text-xs">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                           <div>
-                            <p className="font-medium text-[#DCE1EA]">
+                            <p className="font-semibold text-[#111418]">
                               Calibrated Bucket Distribution
                             </p>
                             <div className="mt-2.5 space-y-2">
@@ -724,18 +732,18 @@ export function LeadLedger({
                                     key={bName}
                                     className="flex items-center gap-3"
                                   >
-                                    <span className="w-32 shrink-0 text-[#9AA3B2]">
+                                    <span className="w-32 shrink-0 text-[#525B68]">
                                       {bName}
                                     </span>
-                                    <div className="h-1 flex-1 bg-white/[0.07]">
+                                    <div className="h-1 flex-1 bg-[#E8ECF2]">
                                       <div
-                                        className="h-full bg-[#D4A15E]"
+                                        className="h-full bg-[#9A5B13]"
                                         style={{
                                           width: `${Math.round(p * 100)}%`,
                                         }}
                                       />
                                     </div>
-                                    <span className="w-10 text-right font-mono tabular-nums text-[#DCE1EA]">
+                                    <span className="w-10 text-right font-mono tabular-nums text-[#111418]">
                                       {formatPct(p)}
                                     </span>
                                   </div>
@@ -745,27 +753,30 @@ export function LeadLedger({
                           </div>
 
                           <div>
-                            <p className="font-medium text-[#DCE1EA]">
+                            <p className="font-semibold text-[#111418]">
                               Original Campaign Entry
                             </p>
-                            <p className="mt-2 leading-relaxed text-[#9AA3B2]">
+                            <p className="mt-2 leading-relaxed text-[#525B68]">
                               {item.rawText}
                             </p>
-                            <p className="mt-3 font-medium text-[#DCE1EA]">
+                            <p className="mt-3 font-semibold text-[#111418]">
                               Rubric Confidence
                             </p>
-                            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums text-[#9AA3B2]">
+                            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums text-[#525B68]">
                               <span>
-                                Story {formatPct(item.scoreConfidences.storyLeverage)}
+                                Story{" "}
+                                {formatPct(item.scoreConfidences.storyLeverage)}
                               </span>
                               <span>
                                 Peril {formatPct(item.scoreConfidences.perilRisk)}
                               </span>
                               <span>
-                                Cost {formatPct(item.scoreConfidences.resourceCost)}
+                                Cost{" "}
+                                {formatPct(item.scoreConfidences.resourceCost)}
                               </span>
                               <span>
-                                Moral {formatPct(item.scoreConfidences.moralFallout)}
+                                Moral{" "}
+                                {formatPct(item.scoreConfidences.moralFallout)}
                               </span>
                             </div>
                           </div>
