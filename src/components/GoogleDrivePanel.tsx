@@ -225,6 +225,7 @@ export function GoogleDrivePanel({
           version: 2,
           exportedAt: parsed.exportedAt || new Date().toISOString(),
           presetId: parsed.presetId || "survival-triage",
+          campaignPhase: parsed.campaignPhase,
           weights: parsed.weights || snapshot.weights,
           contextNotes: parsed.contextNotes,
           rawEntriesText: parsed.rawEntriesText,
@@ -324,14 +325,14 @@ export function GoogleDrivePanel({
   return (
     <section
       id="google-drive"
-      className="border border-[#E2E6EC] bg-white p-6 sm:p-7"
+      className="border border-[#DDD3C2] bg-[#FFFDF9] p-6 sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-[#111418]">
+          <h2 className="text-2xl font-semibold text-[#221A14]">
             Google Drive Sync
           </h2>
-          <p className="mt-1 text-sm text-[#525B68]">
+          <p className="mt-1 text-sm text-[#5A4C3E]">
             Save and load Barovia Ledger snapshots in Google Drive, or pull
             session notes and rumor lists directly from Google Docs and text
             files.
@@ -339,14 +340,14 @@ export function GoogleDrivePanel({
         </div>
 
         {!needsAuth && user && (
-          <div className="flex items-center gap-3 text-xs text-[#525B68]">
-            <span className="max-w-[200px] truncate font-medium text-[#111418]">
+          <div className="flex items-center gap-3 text-xs text-[#5A4C3E]">
+            <span className="max-w-[200px] truncate font-medium text-[#221A14]">
               {user.email || user.displayName}
             </span>
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 border border-[#D4DAE3] bg-white px-3 py-1.5 text-xs font-medium text-[#37404D] transition-colors hover:border-[#111418] hover:text-[#111418] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 border border-[#CFC3AF] bg-[#FFFDF9] px-3 py-1.5 text-xs font-medium text-[#463A2E] transition-colors hover:border-[#221A14] hover:text-[#221A14] whitespace-nowrap"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sign out</span>
@@ -356,8 +357,8 @@ export function GoogleDrivePanel({
       </div>
 
       {needsAuth ? (
-        <div className="mt-5 flex flex-col gap-4 border-t border-[#ECEFF4] pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-lg text-xs leading-relaxed text-[#5E6775]">
+        <div className="mt-5 flex flex-col gap-4 border-t border-[#EAE2D4] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-lg text-xs leading-relaxed text-[#6B5B4B]">
             Connect your Google account to browse campaign notes, import Google
             Docs into your triage queue, and archive Barovia session ledgers to
             Drive.
@@ -401,7 +402,7 @@ export function GoogleDrivePanel({
           </button>
         </div>
       ) : (
-        <div className="mt-5 space-y-5 border-t border-[#ECEFF4] pt-5">
+        <div className="mt-5 space-y-5 border-t border-[#EAE2D4] pt-5">
           {/* Save Snapshot to Google Drive */}
           <form
             onSubmit={handleSaveNew}
@@ -410,7 +411,7 @@ export function GoogleDrivePanel({
             <div className="flex-1">
               <label
                 htmlFor="drive-save-filename"
-                className="block text-xs font-medium text-[#1F242D]"
+                className="block text-xs font-medium text-[#221A14]"
               >
                 Save current session snapshot to Drive
               </label>
@@ -420,7 +421,7 @@ export function GoogleDrivePanel({
                 value={saveFileName}
                 onChange={(e) => setSaveFileName(e.target.value)}
                 placeholder="barovia-session.json"
-                className="mt-1.5 min-h-[40px] w-full border border-[#D4DAE3] bg-white px-3 py-2 font-mono text-xs text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
+                className="mt-1.5 min-h-[40px] w-full border border-[#CFC3AF] bg-[#FFFDF9] px-3 py-2 font-mono text-xs text-[#221A14] placeholder-[#8E7F6E] focus:border-[#8C5319] focus:outline-none"
               />
             </div>
 
@@ -428,7 +429,7 @@ export function GoogleDrivePanel({
               <button
                 type="submit"
                 disabled={isSavingNew}
-                className="inline-flex min-h-[40px] items-center gap-1.5 bg-[#111418] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#252B36] disabled:opacity-60 whitespace-nowrap"
+                className="inline-flex min-h-[40px] items-center gap-1.5 bg-[#2C2119] px-4 py-2 text-xs font-semibold text-[#FFFDF9] transition-colors hover:bg-[#3F3025] disabled:opacity-60 whitespace-nowrap"
               >
                 <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isSavingNew ? "Saving..." : "Save New File"}</span>
@@ -441,7 +442,7 @@ export function GoogleDrivePanel({
                   onClick={() =>
                     setPendingAction({ kind: "overwrite", file: linkedFile })
                   }
-                  className="min-h-[40px] border border-[#9A5B13] bg-[#9A5B13]/10 px-3.5 py-2 text-xs font-semibold text-[#7D470C] transition-colors hover:bg-[#9A5B13]/20 disabled:opacity-50 whitespace-nowrap"
+                  className="min-h-[40px] border border-[#8C5319] bg-[#8C5319]/10 px-3.5 py-2 text-xs font-semibold text-[#7A440E] transition-colors hover:bg-[#8C5319]/20 disabled:opacity-50 whitespace-nowrap"
                 >
                   Update Linked File
                 </button>
@@ -450,18 +451,18 @@ export function GoogleDrivePanel({
           </form>
 
           {linkedFile && (
-            <p className="text-xs text-[#5E6775]">
+            <p className="text-xs text-[#6B5B4B]">
               Linked Drive file:{" "}
-              <span className="font-mono font-medium text-[#111418]">
+              <span className="font-mono font-medium text-[#221A14]">
                 {linkedFile.name}
               </span>
             </p>
           )}
 
           {/* Filter & Search Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEFF4] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE2D4] pt-4">
             <div
-              className="flex items-center gap-1 border border-[#E2E6EC] bg-[#F7F8FA] p-1"
+              className="flex items-center gap-1 border border-[#DDD3C2] bg-[#F7F2EA] p-1"
               role="tablist"
               aria-label="Google Drive file filter"
             >
@@ -480,8 +481,8 @@ export function GoogleDrivePanel({
                   onClick={() => setFilter(tab.id)}
                   className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     filter === tab.id
-                      ? "bg-white text-[#9A5B13] shadow-[0_1px_2px_rgba(17,20,24,0.06)]"
-                      : "text-[#525B68] hover:text-[#111418]"
+                      ? "bg-[#FFFDF9] text-[#8C5319] shadow-[0_1px_2px_rgba(34,26,20,0.08)]"
+                      : "text-[#5A4C3E] hover:text-[#221A14]"
                   }`}
                 >
                   {tab.label}
@@ -492,7 +493,7 @@ export function GoogleDrivePanel({
             <div className="flex flex-1 items-center gap-2 min-w-[220px]">
               <div className="relative flex-1">
                 <Search
-                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A8494]"
+                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A7B6A]"
                   aria-hidden="true"
                 />
                 <input
@@ -501,7 +502,7 @@ export function GoogleDrivePanel({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search Drive files by name..."
                   aria-label="Search Google Drive files"
-                  className="w-full border border-[#D4DAE3] bg-white py-1.5 pl-8 pr-3 text-xs text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
+                  className="w-full border border-[#CFC3AF] bg-[#FFFDF9] py-1.5 pl-8 pr-3 text-xs text-[#221A14] placeholder-[#8E7F6E] focus:border-[#8C5319] focus:outline-none"
                 />
               </div>
               <button
@@ -509,7 +510,7 @@ export function GoogleDrivePanel({
                 onClick={() => void fetchFiles()}
                 disabled={isFetchingFiles}
                 aria-label="Refresh Drive files"
-                className="inline-flex min-h-[34px] items-center gap-1.5 border border-[#D4DAE3] bg-white px-3 py-1.5 text-xs font-medium text-[#37404D] transition-colors hover:border-[#111418] hover:text-[#111418] disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[34px] items-center gap-1.5 border border-[#CFC3AF] bg-[#FFFDF9] px-3 py-1.5 text-xs font-medium text-[#463A2E] transition-colors hover:border-[#221A14] hover:text-[#221A14] disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${isFetchingFiles ? "animate-spin" : ""}`}
@@ -521,12 +522,12 @@ export function GoogleDrivePanel({
           </div>
 
           {statusMsg && (
-            <p className="text-xs font-medium text-emerald-700">{statusMsg}</p>
+            <p className="text-xs font-medium text-[#1E634D]">{statusMsg}</p>
           )}
           {errorMsg && (
             <div
               role="alert"
-              className="border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+              className="border border-[#C98A92] bg-[#FAF0F1] px-3.5 py-2.5 text-xs text-[#7A1928]"
             >
               {errorMsg}
             </div>
@@ -536,16 +537,16 @@ export function GoogleDrivePanel({
           {isFetchingFiles && files.length === 0 ? (
             <div className="space-y-2 py-2 animate-pulse">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-12 bg-[#F2F4F7]" />
+                <div key={i} className="h-12 bg-[#F2ECE1]" />
               ))}
             </div>
           ) : files.length === 0 ? (
-            <div className="border border-[#ECEFF4] bg-[#F9FAFB] p-5 text-xs text-[#5E6775]">
+            <div className="border border-[#EAE2D4] bg-[#F7F2EA] p-5 text-xs text-[#6B5B4B]">
               No matching Google Drive files found. Save your current ledger
               above or adjust your search filter.
             </div>
           ) : (
-            <div className="divide-y divide-[#ECEFF4] border border-[#E2E6EC]">
+            <div className="divide-y divide-[#EAE2D4] border border-[#DDD3C2]">
               {files.map((file) => {
                 const isJson = isJsonFile(file);
                 const isBusy = busyId === file.id;
@@ -560,13 +561,13 @@ export function GoogleDrivePanel({
                 return (
                   <div
                     key={file.id}
-                    className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-[#F9FAFB] sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-[#F7F2EA] sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-[#111418]">
+                      <p className="truncate text-sm font-medium text-[#221A14]">
                         {file.name}
                       </p>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#646E7D]">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#786959]">
                         <span>{describeDriveFileType(file)}</span>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono tabular-nums">
@@ -582,7 +583,7 @@ export function GoogleDrivePanel({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleLoadFile(file, "snapshot")}
-                            className="inline-flex items-center gap-1 border border-[#D4DAE3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111418] transition-colors hover:border-[#111418] disabled:opacity-50 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 border border-[#CFC3AF] bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-medium text-[#221A14] transition-colors hover:border-[#221A14] disabled:opacity-50 whitespace-nowrap"
                           >
                             <FolderOpen
                               className="h-3.5 w-3.5"
@@ -596,7 +597,7 @@ export function GoogleDrivePanel({
                             onClick={() =>
                               setPendingAction({ kind: "overwrite", file })
                             }
-                            className="border border-[#D4DAE3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#9A5B13] transition-colors hover:border-[#9A5B13] disabled:opacity-50 whitespace-nowrap"
+                            className="border border-[#CFC3AF] bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-medium text-[#8C5319] transition-colors hover:border-[#8C5319] disabled:opacity-50 whitespace-nowrap"
                           >
                             Overwrite
                           </button>
@@ -607,7 +608,7 @@ export function GoogleDrivePanel({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleLoadFile(file, "context")}
-                            className="inline-flex items-center gap-1 border border-[#D4DAE3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#111418] transition-colors hover:border-[#111418] disabled:opacity-50 whitespace-nowrap"
+                            className="inline-flex items-center gap-1 border border-[#CFC3AF] bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-medium text-[#221A14] transition-colors hover:border-[#221A14] disabled:opacity-50 whitespace-nowrap"
                           >
                             <FileDown
                               className="h-3.5 w-3.5"
@@ -619,7 +620,7 @@ export function GoogleDrivePanel({
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleLoadFile(file, "leads")}
-                            className="border border-[#D4DAE3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#37404D] transition-colors hover:border-[#111418] hover:text-[#111418] disabled:opacity-50 whitespace-nowrap"
+                            className="border border-[#CFC3AF] bg-[#FFFDF9] px-2.5 py-1.5 text-xs font-medium text-[#463A2E] transition-colors hover:border-[#221A14] hover:text-[#221A14] disabled:opacity-50 whitespace-nowrap"
                           >
                             Import as Leads
                           </button>
@@ -633,7 +634,7 @@ export function GoogleDrivePanel({
                           setPendingAction({ kind: "delete", file })
                         }
                         aria-label={`Delete ${file.name} from Google Drive`}
-                        className="p-1.5 text-[#7A8494] transition-colors hover:text-rose-700 disabled:opacity-40"
+                        className="p-1.5 text-[#8A7B6A] transition-colors hover:text-[#8C1D2F] disabled:opacity-40"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -649,62 +650,65 @@ export function GoogleDrivePanel({
       {/* Mandatory Explicit Confirmation Dialog for Mutating / Destructive Drive Operations */}
       {pendingAction && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111418]/45 p-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#221A14]/45 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="drive-confirm-title"
         >
-          <div className="w-full max-w-md border border-[#DCE1E8] bg-white p-6 shadow-lg">
-            <h3
-              id="drive-confirm-title"
-              className="font-display text-2xl font-semibold text-[#111418]"
-            >
-              {pendingAction.kind === "delete"
-                ? "Delete Google Drive File?"
-                : "Overwrite Google Drive File?"}
-            </h3>
-
-            <p className="mt-2.5 text-sm leading-relaxed text-[#454D59]">
-              {pendingAction.kind === "delete" ? (
-                <>
-                  Permanently delete{" "}
-                  <strong className="font-semibold text-[#111418]">
-                    {pendingAction.file.name}
-                  </strong>{" "}
-                  from your Google Drive? This action cannot be undone.
-                </>
-              ) : (
-                <>
-                  Replace the contents of{" "}
-                  <strong className="font-semibold text-[#111418]">
-                    {pendingAction.file.name}
-                  </strong>{" "}
-                  in your Google Drive with your current Barovia Ledger session?
-                </>
-              )}
-            </p>
-
-            <div className="mt-6 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setPendingAction(null)}
-                className="min-h-[40px] border border-[#D4DAE3] bg-white px-4 py-2 text-xs font-medium text-[#37404D] transition-colors hover:border-[#111418] hover:text-[#111418] whitespace-nowrap"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => void executeConfirmedAction()}
-                className={`min-h-[40px] px-4 py-2 text-xs font-semibold text-white transition-colors whitespace-nowrap ${
-                  pendingAction.kind === "delete"
-                    ? "bg-rose-700 hover:bg-rose-800"
-                    : "bg-[#111418] hover:bg-[#252B36]"
-                }`}
+          <div className="w-full max-w-md border border-[#DDD3C2] bg-[#FFFDF9] shadow-lg">
+            <div className="stained-glass-hairline w-full" aria-hidden="true" />
+            <div className="p-6">
+              <h3
+                id="drive-confirm-title"
+                className="font-display text-2xl font-semibold text-[#221A14]"
               >
                 {pendingAction.kind === "delete"
-                  ? "Confirm Delete"
-                  : "Confirm Overwrite"}
-              </button>
+                  ? "Delete Google Drive File?"
+                  : "Overwrite Google Drive File?"}
+              </h3>
+
+              <p className="mt-2.5 text-sm leading-relaxed text-[#463A2E]">
+                {pendingAction.kind === "delete" ? (
+                  <>
+                    Permanently delete{" "}
+                    <strong className="font-semibold text-[#221A14]">
+                      {pendingAction.file.name}
+                    </strong>{" "}
+                    from your Google Drive? This action cannot be undone.
+                  </>
+                ) : (
+                  <>
+                    Replace the contents of{" "}
+                    <strong className="font-semibold text-[#221A14]">
+                      {pendingAction.file.name}
+                    </strong>{" "}
+                    in your Google Drive with your current Barovia Ledger session?
+                  </>
+                )}
+              </p>
+
+              <div className="mt-6 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setPendingAction(null)}
+                  className="min-h-[40px] border border-[#CFC3AF] bg-[#FFFDF9] px-4 py-2 text-xs font-medium text-[#463A2E] transition-colors hover:border-[#221A14] hover:text-[#221A14] whitespace-nowrap"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void executeConfirmedAction()}
+                  className={`min-h-[40px] px-4 py-2 text-xs font-semibold text-[#FFFDF9] transition-colors whitespace-nowrap ${
+                    pendingAction.kind === "delete"
+                      ? "bg-[#8F2233] hover:bg-[#731A28]"
+                      : "bg-[#2C2119] hover:bg-[#3F3025]"
+                  }`}
+                >
+                  {pendingAction.kind === "delete"
+                    ? "Confirm Delete"
+                    : "Confirm Overwrite"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

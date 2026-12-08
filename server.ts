@@ -250,7 +250,7 @@ async function createServer() {
 
     const structuredPayload = {
       campaign_setting:
-        "Barovia & Ravenloft Domains of Dread (Vistani, Tarokka/Tarot Oracle, Manusa Time-Travel Gothic horror campaign)",
+        "AD&D 1e/2e Ravenloft is the PRIMARY RESOURCE (5e Curse of Strahd may serve only as a local reference locations map, NOT our canon map or lore). Organized by zoom level: (1) Barovia — primary Demiplane of Dread; Strahd von Zarovich is main NPC (quotes hint he may be the land, 100% his curse); includes Castle Ravenloft (I6), Village of Barovia & Blood on the Vine, Anna's Asylum/Madhouse (Vampire of the Mists — prison where Anna, an incarnation of Tatyana, met Jander Sunstar), Immol, Teufeldorf, Vallaki, and Krezk. (2) External Demiplanes & AD&D Core — Gryphon Hill (I10, external from Barovia: the Contraption, merge of two demiplanes, and the Alchemist who is Strahd's light side), Mordentshire, Forlorn, Darkon, Invidia, Kartakass, and Sithicus. (3) Beyond the Demiplanes — Vistani travelers from an unknown forge/home across three tasques (Boem, Kaldresh, Manusa) with distinct groups within each; NEVER generalize 'the Vistani' except 'the Vistani know the Mists'; nocturnal dances/stories may be facade; Tarot is practiced by Zarovan (Matriarch: Madam Eva) and others, not all.",
       session_context: contextNotes || "No extra session context provided.",
       entries: rawEntries.map((text, idx) => ({
         entry_number: idx + 1,
@@ -371,7 +371,13 @@ async function createServer() {
       };
     });
 
-    const narrativePrompt = `You are a concise tabletop campaign tactician for a Gothic horror game in Barovia.
+    const narrativePrompt = `You are a concise tabletop campaign tactician for an AD&D 1e/2e Ravenloft Gothic horror game.
+Canon rules you MUST obey:
+- PRIMARY RESOURCE: AD&D 1e/2e Ravenloft (I6, I10, Realm of Terror, Vampire of the Mists, Van Richten's Guides). The 5e module may be used only as a local spatial reference map—it is NOT our canon map or lore.
+- Zoom 1 (Barovia — Demiplane of Dread): Primary Ravenloft setting. Strahd von Zarovich is the main NPC—some quotes suggest he may be the land, yet it is 100% his curse. Key AD&D Barovia sites include Anna's Asylum (the Barovian madhouse/prison where Anna—an incarnation of Tatyana—met Jander Sunstar), Castle Ravenloft (I6), Blood on the Vine, Immol, and Teufeldorf.
+- Zoom 2 (External Demiplanes & AD&D Core): Gryphon Hill is external to Barovia (site of the Contraption, merge of two demiplanes, and the Alchemist who is Strahd's light side), alongside Mordentshire, Forlorn, Darkon, Invidia, Kartakass, and Sithicus.
+- Zoom 3 (Beyond the Demiplanes — Vistani): Travelers from an unknown home/forge divided into three tasques (Boem, Kaldresh, Manusa) with distinct groups inside each. NEVER generalize "the Vistani [do X]" unless saying "the Vistani know the Mists" (never claim they all camp the same way or all read tarot). Nightly dances and stories may be pure facade. Multiple Vistani read Tarot/Tarokka (especially the Zarovan, whose Matriarch is Madam Eva, and certain others), but not all.
+
 Active Preset Lens: ${presetName} (${presetFocus})
 Session Context: ${contextNotes || "No extra session notes provided."}
 
@@ -635,7 +641,8 @@ ${rawEntries.map((entry, idx) => `[${idx}] ${entry}`).join("\n")}`;
     }
 
     const payload = {
-      campaign_setting: "Barovia (Gothic horror tabletop campaign)",
+      campaign_setting:
+        "AD&D 1e/2e Ravenloft primary canon (5e used only as local map reference, not our map). Includes Barovia (Strahd's curse, Anna's Asylum where Anna/Tatyana met Jander Sunstar, Immol, Teufeldorf), external Gryphon Hill (Contraption, demiplane merge, the Alchemist as Strahd's light side), AD&D Core domains, and non-generalized Vistani tasques.",
       session_context: contextNotes || "No extra session context provided.",
       active_leads: entries,
     };
@@ -828,13 +835,19 @@ ${rawEntries.map((entry, idx) => `[${idx}] ${entry}`).join("\n")}`;
       return;
     }
 
-    const prompt = `Research this tabletop RPG lore and campaign design topic across Ravenloft, Barovia, Vistani tasques (including the Manusa), Tarokka/Tarot readings, and Mistways / time-travel hooks:
-Topic: ${topic}
-Active Campaign Context: ${contextNotes || "General Barovia / Ravenloft campaign."}
+    const prompt = `Research this tabletop RPG lore and campaign design topic using AD&D 1e/2e Ravenloft as the PRIMARY RESOURCE (I6 Ravenloft, I10 House on Gryphon Hill, Realm of Terror, Vampire of the Mists, Van Richten's Guides). Note: 5e Curse of Strahd may be referenced only as a local spatial locations map—it is NOT our canon map or lore.
 
-Write a concise, well-structured Dungeon Master reference brief (under 320 words) with:
-1. Canonical Lore & Domain Context
-2. Tarokka / Oracle & Manusa Time-Travel Angles
+Cosmological Zoom Levels & Canon Rules:
+- Zoom 1 (Barovia — Demiplane of Dread): Primary setting; Strahd von Zarovich is the central NPC (certain quotes hint he may be the land, yet it is 100% his curse). Includes Castle Ravenloft (I6), Village of Barovia & Blood on the Vine, Anna's Asylum/Madhouse (Vampire of the Mists — prison where Anna, an incarnation of Tatyana, met Jander Sunstar), Immol, and Teufeldorf.
+- Zoom 2 (External Demiplanes & AD&D Core): Gryphon Hill (external from Barovia; home of the Contraption, the merge of two demiplanes, and the Alchemist who is Strahd's light side), Mordentshire, Forlorn, Darkon, Invidia, Kartakass, and Sithicus.
+- Zoom 3 (Beyond the Demiplanes — Vistani & Tarot): Travelers from an unknown home/forge organized into three tasques (Boem, Kaldresh, Manusa) with distinct groups within each. STRICT RULE: Never make blanket generalizations like "the Vistani [do X]" except "the Vistani know the Mists" (never claim they set up camp the same way or all use Tarot). Nocturnal dances and stories may be pure facade. Multiple Vistani use Tarot/Tarokka (especially Zarovan and others), not all; Madam Eva is Matriarch of the Zarovan.
+
+Topic: ${topic}
+Active Campaign Context: ${contextNotes || "AD&D Ravenloft / Barovia campaign."}
+
+Write a concise, well-structured Dungeon Master reference brief (under 320 words) grounded in AD&D 1e/2e canon and obeying every rule above, with:
+1. AD&D Canonical Lore & Cosmological Zoom Level
+2. Key Locations, NPCs (e.g., Anna/Tatyana, Jander Sunstar, The Alchemist, Zarovan), or Merge Implications
 3. Two Concrete Session Hooks (one sentence each)`;
 
     try {

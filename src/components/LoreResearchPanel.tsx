@@ -14,10 +14,10 @@ interface ResearchBrief {
 }
 
 const SUGGESTED_TOPICS = [
-  "Vistani Manusa tasque and time-travel Mistways in Ravenloft",
-  "Tarokka High Deck symbolism for Madam Eva readings",
-  "Barovia 351 BC wedding night timeline and Tatyana's reincarnations",
-  "Darkon and Azalin Rex border shifts into Barovia",
+  "AD&D Vampire of the Mists: Anna's Asylum in Barovia where Anna (Tatyana) met Jander Sunstar",
+  "AD&D I10 House on Gryphon Hill: the Contraption, demiplane merge, and the Alchemist (Strahd's light side)",
+  "AD&D 2e Core geography: Immol, Teufeldorf, Forlorn, Mordentshire, Darkon, Invidia, and Sithicus",
+  "AD&D Van Richten's Guide to the Vistani: the three tasques, Zarovan Matriarch Madam Eva, and Tarot",
 ];
 
 export function LoreResearchPanel({
@@ -68,15 +68,16 @@ export function LoreResearchPanel({
   return (
     <section
       id="lore-research"
-      className="border border-[#E2E6EC] bg-white p-6 sm:p-7"
+      className="border border-[#DDD3C2] bg-[#FFFDF9] p-6 sm:p-7"
     >
       <div>
-        <h2 className="text-2xl font-semibold text-[#111418]">
-          Ravenloft &amp; Manusa Lore Brief
-        </h2>
-        <p className="mt-1 text-sm text-[#525B68]">
-          Run web-grounded lore lookups on Ravenloft domains, Vistani tasques,
-          Tarokka symbolism, and Manusa time-travel hooks.
+        <h3 className="font-display text-2xl font-semibold text-[#221A14]">
+          AD&amp;D Ravenloft &amp; External Demiplanes Lore Brief
+        </h3>
+        <p className="mt-1 text-sm text-[#5A4C3E]">
+          Run web-grounded lore lookups using AD&amp;D 1e/2e Ravenloft as
+          primary resource—covering Gryphon Hill, Anna&apos;s Asylum and Jander
+          Sunstar, neighboring Core domains, and individual Vistani tasques.
         </p>
       </div>
 
@@ -88,14 +89,14 @@ export function LoreResearchPanel({
           type="text"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
-          placeholder="e.g., How do the Manusa Vistani navigate Mistways across centuries?"
+          placeholder="e.g., How did the Contraption on Gryphon Hill split Strahd and merge two demiplanes?"
           aria-label="Ravenloft lore research topic"
-          className="min-h-[42px] flex-1 border border-[#D4DAE3] bg-white px-3.5 py-2 text-sm text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
+          className="min-h-[42px] flex-1 border border-[#CFC3AF] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#221A14] placeholder-[#8E7F6E] focus:border-[#8C5319] focus:outline-none"
         />
         <button
           type="submit"
           disabled={isResearching}
-          className="min-h-[42px] bg-[#111418] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#252B36] disabled:opacity-60 whitespace-nowrap shrink-0"
+          className="min-h-[42px] bg-[#2C2119] px-5 py-2 text-sm font-semibold text-[#FFFDF9] transition-colors hover:bg-[#3F3025] disabled:opacity-60 whitespace-nowrap shrink-0"
         >
           {isResearching ? "Researching..." : "Research Lore"}
         </button>
@@ -111,7 +112,7 @@ export function LoreResearchPanel({
               setTopic(item);
               void runResearch(item);
             }}
-            className="border border-[#E2E6EC] bg-[#F7F8FA] px-2.5 py-1 text-left text-xs text-[#454D59] transition-colors hover:border-[#9A5B13] hover:bg-white hover:text-[#111418] disabled:opacity-50"
+            className="border border-[#DDD3C2] bg-[#F7F2EA] px-2.5 py-1 text-left text-xs text-[#463A2E] transition-colors hover:border-[#8C5319] hover:bg-[#FFFDF9] hover:text-[#221A14] disabled:opacity-50"
           >
             {item}
           </button>
@@ -121,16 +122,16 @@ export function LoreResearchPanel({
       {errorMsg && (
         <div
           role="alert"
-          className="mt-4 border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+          className="mt-4 border border-[#C98A92] bg-[#FAF0F1] px-3.5 py-2.5 text-xs text-[#7A1928]"
         >
           {errorMsg}
         </div>
       )}
 
       {brief && (
-        <div className="mt-6 border-t border-[#ECEFF4] pt-5">
+        <div className="mt-6 border-t border-[#EAE2D4] pt-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-xl font-semibold text-[#111418]">
+            <h3 className="font-display text-xl font-semibold text-[#221A14]">
               {brief.topic}
             </h3>
             <button
@@ -141,7 +142,7 @@ export function LoreResearchPanel({
                 );
                 setCopiedMsg("Brief appended to Session Context.");
               }}
-              className="inline-flex items-center gap-1 border border-[#D4DAE3] bg-white px-2.5 py-1 text-xs font-medium text-[#111418] transition-colors hover:border-[#111418] whitespace-nowrap"
+              className="inline-flex items-center gap-1 border border-[#CFC3AF] bg-[#FFFDF9] px-2.5 py-1 text-xs font-medium text-[#221A14] transition-colors hover:border-[#221A14] whitespace-nowrap"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Append to Context</span>
@@ -149,18 +150,18 @@ export function LoreResearchPanel({
           </div>
 
           {copiedMsg && (
-            <p className="mt-2 text-xs font-medium text-emerald-700">
+            <p className="mt-2 text-xs font-medium text-[#1E634D]">
               {copiedMsg}
             </p>
           )}
 
-          <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#37404D]">
+          <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#463A2E]">
             {brief.summary}
           </div>
 
           {brief.sources.length > 0 && (
-            <div className="mt-4 border-t border-[#ECEFF4] pt-3">
-              <p className="text-xs font-semibold text-[#5E6775]">
+            <div className="mt-4 border-t border-[#EAE2D4] pt-3">
+              <p className="text-xs font-semibold text-[#6B5B4B]">
                 Cited Sources
               </p>
               <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-xs">
@@ -170,7 +171,7 @@ export function LoreResearchPanel({
                       href={src.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#9A5B13] underline underline-offset-4 hover:text-[#6B3D08]"
+                      className="inline-flex items-center gap-1 text-[#8C5319] underline underline-offset-4 hover:text-[#66390C]"
                     >
                       <span className="max-w-[260px] truncate">{src.title}</span>
                       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />

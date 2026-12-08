@@ -67,6 +67,7 @@ export function SessionModal({
         version: 2,
         exportedAt: parsed.exportedAt || new Date().toISOString(),
         presetId: parsed.presetId || "survival-triage",
+        campaignPhase: parsed.campaignPhase,
         weights: parsed.weights || snapshot.weights,
         contextNotes: parsed.contextNotes,
         rawEntriesText: parsed.rawEntriesText,
@@ -100,117 +101,120 @@ export function SessionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111418]/45 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#221A14]/45 p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="session-modal-title"
     >
-      <div className="w-full max-w-xl border border-[#DCE1E8] bg-white shadow-lg divide-y divide-[#ECEFF4]">
-        <div className="flex items-center justify-between px-6 py-4">
-          <h2
-            id="session-modal-title"
-            className="text-2xl font-semibold text-[#111418]"
-          >
-            Session Snapshot
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close session modal"
-            className="p-1.5 text-[#5E6775] transition-colors hover:text-[#111418]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="space-y-5 p-6">
-          <div>
-            <p className="text-xs font-semibold text-[#111418]">
-              Export current campaign state
-            </p>
-            <p className="mt-1 text-xs text-[#5E6775]">
-              Saves your active preset, custom weights, session notes, evaluated
-              leads, chosen paths, and yes/no checks.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleDownloadJson}
-                className="inline-flex min-h-[40px] items-center gap-2 bg-[#111418] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#252B36] whitespace-nowrap"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download JSON</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleCopyJson}
-                className="min-h-[40px] border border-[#D4DAE3] bg-white px-4 py-2 text-xs font-medium text-[#111418] transition-colors hover:border-[#111418] whitespace-nowrap"
-              >
-                Copy JSON
-              </button>
-            </div>
+      <div className="w-full max-w-xl border border-[#DDD3C2] bg-[#FFFDF9] shadow-lg">
+        <div className="stained-glass-hairline w-full" aria-hidden="true" />
+        <div className="divide-y divide-[#EAE2D4]">
+          <div className="flex items-center justify-between px-6 py-4">
+            <h2
+              id="session-modal-title"
+              className="text-2xl font-semibold text-[#221A14]"
+            >
+              Session Snapshot
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close session modal"
+              className="p-1.5 text-[#6B5B4B] transition-colors hover:text-[#221A14]"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
-          <div className="border-t border-[#ECEFF4] pt-5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-[#111418]">
-                Import saved snapshot
+          <div className="space-y-5 p-6">
+            <div>
+              <p className="text-xs font-semibold text-[#221A14]">
+                Export current campaign state
               </p>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A5B13] hover:text-[#78440A]"
-              >
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Upload .json file</span>
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".json,application/json"
-                onChange={handleFileChange}
-                className="hidden"
+              <p className="mt-1 text-xs text-[#6B5B4B]">
+                Saves your active preset, custom weights, session notes, evaluated
+                leads, chosen paths, and yes/no checks.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadJson}
+                  className="inline-flex min-h-[40px] items-center gap-2 bg-[#2C2119] px-4 py-2 text-xs font-semibold text-[#FFFDF9] transition-colors hover:bg-[#3F3025] whitespace-nowrap"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Download JSON</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyJson}
+                  className="min-h-[40px] border border-[#CFC3AF] bg-[#FFFDF9] px-4 py-2 text-xs font-medium text-[#221A14] transition-colors hover:border-[#221A14] whitespace-nowrap"
+                >
+                  Copy JSON
+                </button>
+              </div>
+            </div>
+
+            <div className="border-t border-[#EAE2D4] pt-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#221A14]">
+                  Import saved snapshot
+                </p>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8C5319] hover:text-[#66390C]"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Upload .json file</span>
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </div>
+              <textarea
+                rows={4}
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder="Or paste exported Barovia Ledger JSON here..."
+                className="mt-2.5 w-full border border-[#CFC3AF] bg-[#F7F2EA] px-3 py-2 font-mono text-xs text-[#221A14] placeholder-[#8E7F6E] focus:border-[#8C5319] focus:bg-[#FFFDF9] focus:outline-none"
               />
-            </div>
-            <textarea
-              rows={4}
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-              placeholder="Or paste exported Barovia Ledger JSON here..."
-              className="mt-2.5 w-full border border-[#D4DAE3] bg-[#F9FAFB] px-3 py-2 font-mono text-xs text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:bg-white focus:outline-none"
-            />
-            <div className="mt-2.5 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                disabled={!importText.trim()}
-                onClick={() => parseAndApply(importText)}
-                className="min-h-[38px] border border-[#9A5B13] bg-[#9A5B13]/10 px-4 py-1.5 text-xs font-semibold text-[#7D470C] transition-colors hover:bg-[#9A5B13]/20 disabled:opacity-40 whitespace-nowrap"
-              >
-                Import Pasted JSON
-              </button>
+              <div className="mt-2.5 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={!importText.trim()}
+                  onClick={() => parseAndApply(importText)}
+                  className="min-h-[38px] border border-[#8C5319] bg-[#8C5319]/10 px-4 py-1.5 text-xs font-semibold text-[#7A440E] transition-colors hover:bg-[#8C5319]/20 disabled:opacity-40 whitespace-nowrap"
+                >
+                  Import Pasted JSON
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  onResetSession();
-                  onClose();
-                }}
-                className="inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:text-rose-900 whitespace-nowrap"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset Session</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetSession();
+                    onClose();
+                  }}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#8C1D2F] transition-colors hover:text-[#631320] whitespace-nowrap"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset Session</span>
+                </button>
+              </div>
             </div>
+
+            {statusMsg && (
+              <p className="text-xs font-medium text-[#1E634D]">{statusMsg}</p>
+            )}
+            {errorMsg && (
+              <p role="alert" className="text-xs font-medium text-[#8C1D2F]">
+                {errorMsg}
+              </p>
+            )}
           </div>
-
-          {statusMsg && (
-            <p className="text-xs font-medium text-emerald-700">{statusMsg}</p>
-          )}
-          {errorMsg && (
-            <p role="alert" className="text-xs font-medium text-rose-700">
-              {errorMsg}
-            </p>
-          )}
         </div>
       </div>
     </div>

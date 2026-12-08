@@ -11,10 +11,10 @@ interface QuickCheckPanelProps {
 }
 
 const SAMPLE_QUESTIONS = [
-  "Should the party make camp before attempting any major encounter tonight?",
-  "Does entering Vallaki right now put Ireena or our allies in immediate danger?",
-  "Is there enough daylight left to scout Old Bonegrinder and retreat safely?",
-  "Would bartering with the Vistani camp compromise our standing in Vallaki?",
+  "Is it safe to enter Anna's Asylum tonight while searching for Jander Sunstar's trail?",
+  "Can we trust the Alchemist's counsel regarding Gryphon Hill's Contraption merge?",
+  "Should the party make camp in Immol before crossing the Balinok pass toward Forlorn?",
+  "Would bartering with the Zarovan caravan at Tser Pool draw unwanted attention from Strahd?",
 ];
 
 export function QuickCheckPanel({
@@ -71,14 +71,14 @@ export function QuickCheckPanel({
   return (
     <section
       id="quick-checks"
-      className="border border-[#E2E6EC] bg-white p-6 sm:p-7"
+      className="border border-[#DDD3C2] bg-[#FFFDF9] p-6 sm:p-7"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold text-[#111418]">
+          <h2 className="text-2xl font-semibold text-[#221A14]">
             Calibrated Yes / No Gate
           </h2>
-          <p className="mt-1 text-sm text-[#525B68]">
+          <p className="mt-1 text-sm text-[#5A4C3E]">
             Test a direct yes/no tactical question against your active session
             context and leads to get a calibrated probability reading.
           </p>
@@ -88,7 +88,7 @@ export function QuickCheckPanel({
           <button
             type="button"
             onClick={onClearChecks}
-            className="inline-flex items-center gap-1.5 text-xs text-[#646E7D] transition-colors hover:text-[#111418] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs text-[#786959] transition-colors hover:text-[#221A14] whitespace-nowrap"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Clear history</span>
@@ -104,14 +104,14 @@ export function QuickCheckPanel({
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="e.g., Should the party rest at the Vistani camp before dusk?"
+          placeholder="e.g., Should the party seek shelter near the Zarovan caravan before dusk?"
           aria-label="Yes or no tactical question"
-          className="min-h-[42px] flex-1 border border-[#D4DAE3] bg-white px-3.5 py-2 text-sm text-[#111418] placeholder-[#8A93A2] focus:border-[#9A5B13] focus:outline-none"
+          className="min-h-[42px] flex-1 border border-[#CFC3AF] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#221A14] placeholder-[#8E7F6E] focus:border-[#8C5319] focus:outline-none"
         />
         <button
           type="submit"
           disabled={isChecking}
-          className="min-h-[42px] border border-[#111418] bg-[#111418] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#252B36] disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A5B13]"
+          className="min-h-[42px] border border-[#2C2119] bg-[#2C2119] px-5 py-2 text-sm font-medium text-[#FFFDF9] transition-colors hover:bg-[#3F3025] disabled:opacity-60 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8C5319]"
         >
           {isChecking ? "Checking..." : "Run Check"}
         </button>
@@ -127,7 +127,7 @@ export function QuickCheckPanel({
               setQuestion(sample);
               void runCheck(sample);
             }}
-            className="border border-[#E2E6EC] bg-[#F7F8FA] px-2.5 py-1 text-left text-xs text-[#454D59] transition-colors hover:border-[#9A5B13] hover:bg-white hover:text-[#111418] disabled:opacity-50"
+            className="border border-[#DDD3C2] bg-[#F7F2EA] px-2.5 py-1 text-left text-xs text-[#463A2E] transition-colors hover:border-[#8C5319] hover:bg-[#FFFDF9] hover:text-[#221A14] disabled:opacity-50"
           >
             {sample}
           </button>
@@ -137,14 +137,14 @@ export function QuickCheckPanel({
       {errorMsg && (
         <div
           role="alert"
-          className="mt-4 border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+          className="mt-4 border border-[#C98A92] bg-[#FAF0F1] px-3.5 py-2.5 text-xs text-[#7A1928]"
         >
           {errorMsg}
         </div>
       )}
 
       {checks.length > 0 && (
-        <div className="mt-6 divide-y divide-[#ECEFF4] border-t border-[#ECEFF4]">
+        <div className="mt-6 divide-y divide-[#EAE2D4] border-t border-[#EAE2D4]">
           {checks.map((item) => {
             const isYes = item.verdict === "Yes";
             return (
@@ -153,13 +153,13 @@ export function QuickCheckPanel({
                 className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-[#111418]">
+                  <p className="text-sm font-medium text-[#221A14]">
                     {item.question}
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#5E6775]">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6B5B4B]">
                     <span
                       className={`font-semibold ${
-                        isYes ? "text-emerald-700" : "text-rose-700"
+                        isYes ? "text-[#1E634D]" : "text-[#8C1D2F]"
                       }`}
                     >
                       {item.verdict}
@@ -176,14 +176,14 @@ export function QuickCheckPanel({
                 </div>
 
                 <div className="w-full sm:w-44 shrink-0">
-                  <div className="flex justify-between font-mono text-[11px] tabular-nums text-[#646E7D]">
+                  <div className="flex justify-between font-mono text-[11px] tabular-nums text-[#786959]">
                     <span>No</span>
                     <span>Yes</span>
                   </div>
-                  <div className="mt-1 h-1.5 w-full bg-[#E8ECF2]">
+                  <div className="mt-1 h-1.5 w-full bg-[#ECE5D8]">
                     <div
                       className={`h-full ${
-                        isYes ? "bg-emerald-600" : "bg-rose-600"
+                        isYes ? "bg-[#236B54]" : "bg-[#8F2233]"
                       }`}
                       style={{
                         width: `${Math.round(item.probability * 100)}%`,
